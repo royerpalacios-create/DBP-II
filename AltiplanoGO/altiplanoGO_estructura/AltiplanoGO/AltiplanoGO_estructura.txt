@@ -1,0 +1,64 @@
+📁AltiplanoGO/
+
+ 📁app/
+
+    📁src/
+
+       📁 main/
+
+         📁java/com/altiplanogo/
+
+              📁data/
+  
+                  - models/
+
+                  - repository/
+
+                  - local/
+
+                   -remote/
+
+             📁 ui/
+
+                  -  home/
+
+                   - login/
+
+                   - lugares/
+
+                    - hoteles/
+ 
+                   -restaurantes/
+
+                   - gastronomia/
+
+                   - cultura/
+
+                  -  mapa/
+
+                    - perfil/
+
+               📁navigation/
+
+               📁components/
+
+               📁utils/
+
+               </> MainActivity.kt
+
+
+               📁res/
+   
+                      -drawable/
+
+                     - mipmap/
+
+                     -  values/
+
+                       -font/
+
+             </> AndroidManifest.xml
+
+
+
+       </> build.gradle.kts
