@@ -1,0 +1,25 @@
+# Gradle / compilación
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+.navigation/
+
+# Archivos locales y secretos (NUNCA se suben)
+local.properties
+*.jks
+*.keystore
+secrets.properties
+google-services.json
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

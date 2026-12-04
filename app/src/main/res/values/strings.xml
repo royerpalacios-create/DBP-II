@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Altiplano GO</string>
+
+    <!-- Pantallas provisionales (se reemplazan por las de Kevin) -->
+    <string name="en_construccion">En construcción</string>
+    <string name="titulo_bienvenida">Bienvenida</string>
+    <string name="titulo_inicio">Inicio</string>
+    <string name="titulo_explorar">Explorar</string>
+    <string name="titulo_detalle">Detalle del atractivo %1$d</string>
+    <string name="titulo_favoritos">Favoritos</string>
+    <string name="titulo_mapa">Mapa</string>
+    <string name="titulo_gastronomia">Gastronomía</string>
+    <string name="titulo_festividades">Festividades</string>
+
+    <string name="accion_entrar">Entrar</string>
+    <string name="accion_explorar">Explorar atractivos</string>
+    <string name="accion_favoritos">Ver favoritos</string>
+    <string name="accion_mapa">Ver mapa</string>
+    <string name="accion_gastronomia">Gastronomía</string>
+    <string name="accion_festividades">Festividades</string>
+    <string name="accion_abrir_detalle">Abrir detalle de ejemplo (id %1$d)</string>
+    <string name="accion_volver">Volver</string>
+</resources>
