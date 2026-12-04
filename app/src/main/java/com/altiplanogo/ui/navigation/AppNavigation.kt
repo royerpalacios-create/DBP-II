@@ -9,8 +9,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.altiplanogo.R
-import com.altiplanogo.ui.components.Accion
+import com.altiplanogo.ui.bienvenida.WelcomeScreen
 import com.altiplanogo.ui.components.PantallaPendiente
+import com.altiplanogo.ui.detalle.DetalleScreen
+import com.altiplanogo.ui.explorar.ExplorarScreen
+import com.altiplanogo.ui.favoritos.FavoritosScreen
+import com.altiplanogo.ui.festividades.FestividadesScreen
+import com.altiplanogo.ui.gastronomia.GastronomiaScreen
+import com.altiplanogo.ui.home.HomeScreen
 
 /**
  * Mapa de navegación de Altiplano GO.
@@ -19,47 +25,29 @@ import com.altiplanogo.ui.components.PantallaPendiente
  *  - Solo este archivo usa navController.
  *  - Cada pantalla recibe lambdas (onEntrar, onAbrirDetalle, onVolver...).
  *
- * Hoy todas las rutas muestran PantallaPendiente con botones para probar la navegación.
- * Cuando Kevin entregue cada pantalla, se reemplaza SOLO la llamada dentro de su composable(...).
- * Ejemplo para mañana:
- *     composable(Rutas.WELCOME) { WelcomeScreen(onEntrar = { irAInicio(navController) }) }
+ * K-02..K-05 (Kevin): Bienvenida, Inicio, Explorar, Detalle, Favoritos, Gastronomía y
+ * Festividades ya usan sus pantallas reales. Solo Mapa sigue como PantallaPendiente (J-08, Sprint 2).
  */
 @Composable
 fun AppNavigation(navController: NavHostController = rememberNavController()) {
     NavHost(navController = navController, startDestination = Rutas.WELCOME) {
 
         composable(Rutas.WELCOME) {
-            PantallaPendiente(
-                titulo = stringResource(R.string.titulo_bienvenida),
-                acciones = listOf(
-                    Accion(stringResource(R.string.accion_entrar)) { irAInicio(navController) }
-                )
-            )
+            WelcomeScreen(onEntrar = { irAInicio(navController) })
         }
 
         composable(Rutas.HOME) {
-            PantallaPendiente(
-                titulo = stringResource(R.string.titulo_inicio),
-                acciones = listOf(
-                    Accion(stringResource(R.string.accion_explorar)) { navController.navigate(Rutas.EXPLORAR) },
-                    Accion(stringResource(R.string.accion_favoritos)) { navController.navigate(Rutas.FAVORITOS) },
-                    Accion(stringResource(R.string.accion_mapa)) { navController.navigate(Rutas.MAPA) },
-                    Accion(stringResource(R.string.accion_gastronomia)) { navController.navigate(Rutas.GASTRONOMIA) },
-                    Accion(stringResource(R.string.accion_festividades)) { navController.navigate(Rutas.FESTIVIDADES) }
-                )
+            HomeScreen(
+                onExplorar = { navController.navigate(Rutas.EXPLORAR) },
+                onFavoritos = { navController.navigate(Rutas.FAVORITOS) },
+                onGastronomia = { navController.navigate(Rutas.GASTRONOMIA) },
+                onFestividades = { navController.navigate(Rutas.FESTIVIDADES) },
+                onMapa = { navController.navigate(Rutas.MAPA) }
             )
         }
 
         composable(Rutas.EXPLORAR) {
-            PantallaPendiente(
-                titulo = stringResource(R.string.titulo_explorar),
-                acciones = listOf(
-                    Accion(stringResource(R.string.accion_abrir_detalle, 1)) {
-                        navController.navigate(Rutas.detalle(1))
-                    }
-                ),
-                onVolver = { navController.popBackStack() }
-            )
+            ExplorarScreen(onAbrirDetalle = { id -> navController.navigate(Rutas.detalle(id)) })
         }
 
         composable(
@@ -67,22 +55,14 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             arguments = listOf(navArgument(Rutas.ARG_ID) { type = NavType.IntType })
         ) { entry ->
             val id = entry.arguments?.getInt(Rutas.ARG_ID) ?: return@composable
-            PantallaPendiente(
-                titulo = stringResource(R.string.titulo_detalle, id),
+            DetalleScreen(
+                atractivoId = id,
                 onVolver = { navController.popBackStack() }
             )
         }
 
         composable(Rutas.FAVORITOS) {
-            PantallaPendiente(
-                titulo = stringResource(R.string.titulo_favoritos),
-                acciones = listOf(
-                    Accion(stringResource(R.string.accion_abrir_detalle, 2)) {
-                        navController.navigate(Rutas.detalle(2))
-                    }
-                ),
-                onVolver = { navController.popBackStack() }
-            )
+            FavoritosScreen(onAbrirDetalle = { id -> navController.navigate(Rutas.detalle(id)) })
         }
 
         composable(Rutas.MAPA) {
@@ -93,17 +73,11 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
         }
 
         composable(Rutas.GASTRONOMIA) {
-            PantallaPendiente(
-                titulo = stringResource(R.string.titulo_gastronomia),
-                onVolver = { navController.popBackStack() }
-            )
+            GastronomiaScreen(onVolver = { navController.popBackStack() })
         }
 
         composable(Rutas.FESTIVIDADES) {
-            PantallaPendiente(
-                titulo = stringResource(R.string.titulo_festividades),
-                onVolver = { navController.popBackStack() }
-            )
+            FestividadesScreen(onVolver = { navController.popBackStack() })
         }
     }
 }
