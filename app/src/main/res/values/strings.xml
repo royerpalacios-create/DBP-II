@@ -20,4 +20,37 @@
     <string name="accion_festividades">Festividades</string>
     <string name="accion_abrir_detalle">Abrir detalle de ejemplo (id %1$d)</string>
     <string name="accion_volver">Volver</string>
+
+    <!-- Pantallas reales (Kevin) -->
+    <string name="bienvenida_lema">Descubre la región Puno</string>
+    <string name="bienvenida_descripcion">Lagos, islas, templos y sabores del altiplano en tu bolsillo.</string>
+
+    <string name="home_saludo">¡Bienvenido a Altiplano GO!</string>
+    <string name="home_subtitulo">¿Qué quieres descubrir hoy?</string>
+    <string name="home_explorar_titulo">Explora los atractivos</string>
+    <string name="home_explorar_descripcion">Busca y conoce los lugares imperdibles del altiplano.</string>
+
+    <string name="explorar_buscar">Buscar atractivo</string>
+    <string name="explorar_sin_resultados">No se encontraron atractivos</string>
+    <string name="explorar_sin_resultados_ayuda">Prueba con otro nombre, por ejemplo: Titicaca.</string>
+
+    <string name="favoritos_vacio">Aún no tienes favoritos</string>
+    <string name="favoritos_vacio_ayuda">Toca el corazón de un atractivo para guardarlo aquí.</string>
+    <string name="favorito_agregar">Agregar a favoritos</string>
+    <string name="favorito_quitar">Quitar de favoritos</string>
+
+    <string name="detalle_no_encontrado">No se encontró el atractivo</string>
+    <string name="detalle_acerca">Acerca de este lugar</string>
+    <string name="detalle_ubicacion">Ubicación</string>
+    <string name="detalle_coordenadas">Lat: %1$s · Lon: %2$s</string>
+    <string name="detalle_ver_mapa">Ver en mapa</string>
+    <string name="detalle_sin_app_mapas">No hay una aplicación de mapas instalada. Usa estas coordenadas para ubicar el lugar.</string>
+
+    <string name="nav_inicio">Inicio</string>
+    <string name="nav_explorar">Explorar</string>
+    <string name="nav_favoritos">Favoritos</string>
+
+    <string name="gastronomia_ayuda">Sabores típicos de la región</string>
+    <string name="festividades_ayuda">Fiestas que mantienen viva la cultura</string>
+    <string name="festividad_fecha_lugar">%1$s · %2$s</string>
 </resources>
