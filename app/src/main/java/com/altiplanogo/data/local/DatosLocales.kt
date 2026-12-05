@@ -9,7 +9,7 @@ object DatosLocales {
 
     // TODO (C-02): reemplazar por las imágenes reales (lago_titicaca.webp, etc.)
     // en res/drawable. Mientras tanto todos usan esta imagen que ya existe.
-    private val imagenProvisional = R.drawable.ic_launcher_foreground
+    private val imagenProvisional = R.drawable.placeholder_atractivo
 
     val atractivos = listOf(
         Atractivo(
