@@ -9,7 +9,7 @@ object DatosLocales {
 
     // TODO (C-02): reemplazar por las imágenes reales (lago_titicaca.webp, etc.)
     // en res/drawable. Mientras tanto todos usan esta imagen que ya existe.
-    private val imagenProvisional = R.drawable.ic_launcher_foreground
+    private val imagenProvisional = R.drawable.placeholder_atractivo
 
     val atractivos = listOf(
         Atractivo(
@@ -94,7 +94,51 @@ object DatosLocales {
         )
     )
 
-    // C-05 (sábado): 3 platos y 3 festividades
-    val platos = listOf<Plato>()
-    val festividades = listOf<Festividad>()
+    val platos = listOf(
+        Plato(
+            id = 1,
+            nombre = "Trucha frita",
+            descripcion = "Trucha criada en las aguas frías del Titicaca, frita y servida con papas, arroz y ensalada. Es el plato más pedido por los visitantes de Puno.",
+            imagen = imagenProvisional
+        ),
+        Plato(
+            id = 2,
+            nombre = "Pesque de quinua",
+            descripcion = "Preparación cremosa de quinua cocida con leche y queso, muy tradicional en el altiplano. Se sirve caliente, a veces con mantequilla.",
+            imagen = imagenProvisional
+        ),
+        Plato(
+            id = 3,
+            nombre = "Chairo",
+            descripcion = "Sopa espesa de chuño, verduras y carne, típica de la cocina andina de Puno. Es un plato contundente pensado para el frío del altiplano.",
+            imagen = imagenProvisional
+        )
+    )
+
+    val festividades = listOf(
+        Festividad(
+            id = 1,
+            nombre = "Virgen de la Candelaria",
+            fecha = "2 de febrero",
+            lugar = "Puno",
+            descripcion = "La fiesta más importante de Puno. Cientos de danzas y bandas desfilan en honor a la Virgen de la Candelaria. Es Patrimonio Cultural Inmaterial de la Humanidad según la UNESCO.",
+            imagen = imagenProvisional
+        ),
+        Festividad(
+            id = 2,
+            nombre = "Semana de Puno",
+            fecha = "Primera semana de noviembre",
+            lugar = "Puno",
+            descripcion = "Celebración por el aniversario de la ciudad, con desfiles, danzas y actos culturales. Se recuerda la leyenda de Manco Cápac y Mama Ocllo, surgidos del lago Titicaca.",
+            imagen = imagenProvisional
+        ),
+        Festividad(
+            id = 3,
+            nombre = "Festival de danzas de Tinajani",
+            fecha = "Julio",
+            lugar = "Cañón de Tinajani, Ayaviri",
+            descripcion = "Cada julio se realiza un festival de danzas en el cañón de Tinajani, rodeado de formaciones de piedra de más de 50 metros de altura.",
+            imagen = imagenProvisional
+        )
+    )
 }
