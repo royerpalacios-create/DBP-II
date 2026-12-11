@@ -2,6 +2,7 @@ package com.altiplanogo
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.altiplanogo.ui.navigation.AppNavigation
@@ -14,7 +15,11 @@ import com.altiplanogo.ui.theme.AltiplanoGoTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Barras del sistema transparentes con íconos claros (diseño oscuro).
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
         setContent {
             AltiplanoGoTheme {
                 AppNavigation()
