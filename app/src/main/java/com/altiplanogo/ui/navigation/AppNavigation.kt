@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -18,8 +17,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.altiplanogo.R
-import com.altiplanogo.ui.bienvenida.WelcomeScreen
-import com.altiplanogo.ui.components.Accion
 import com.altiplanogo.ui.components.BottomNavigationBar
 import com.altiplanogo.ui.components.PantallaPendiente
 import com.altiplanogo.ui.detalle.DetalleScreen
@@ -28,15 +25,15 @@ import com.altiplanogo.ui.favoritos.FavoritosScreen
 import com.altiplanogo.ui.festividades.FestividadesScreen
 import com.altiplanogo.ui.gastronomia.GastronomiaScreen
 import com.altiplanogo.ui.home.HomeScreen
-import kotlinx.coroutines.delay
+import com.altiplanogo.ui.login.LoginScreen
+import com.altiplanogo.ui.onboarding.OnboardingScreen
+import com.altiplanogo.ui.perfil.PerfilScreen
+import com.altiplanogo.ui.splash.SplashScreen
 
 /** Pantallas que muestran la barra inferior (las 5 pestañas del diseño Stitch). */
 private val rutasConBarra = setOf(
     Rutas.HOME, Rutas.EXPLORAR, Rutas.MAPA, Rutas.FAVORITOS, Rutas.PERFIL
 )
-
-/** Tiempo que se muestra el Splash antes de pasar al Onboarding. */
-private const val DURACION_SPLASH_MS = 2000L
 
 /**
  * Mapa de navegación de Altiplano GO.
@@ -47,14 +44,15 @@ private const val DURACION_SPLASH_MS = 2000L
  *
  * J-11 (rediseño Stitch): flujo Splash → Onboarding → Login → Inicio.
  * Ninguna de esas tres pantallas queda en la pila: "atrás" desde Inicio cierra la app.
- * Mientras Kevin construye las pantallas nuevas (K-11, K-14), Splash, Login, Perfil y
- * Mapa usan PantallaPendiente, y Onboarding reutiliza la WelcomeScreen actual.
+ * Splash, Onboarding, Login y Perfil ya usan las pantallas de Kevin (K-11, K-14).
+ * Mapa sigue como PantallaPendiente hasta J-12.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppNavigation(navController: NavHostController = rememberNavController()) {
     val entradaActual by navController.currentBackStackEntryAsState()
-    val rutaActual = entradaActual?.destination?.route
+    // "explorar?categoria={categoria}" cuenta como "explorar" para la barra inferior
+    val rutaActual = entradaActual?.destination?.route?.substringBefore("?")
 
     Scaffold(
         // Cada pantalla maneja sus propios márgenes del sistema (safeDrawingPadding),
@@ -80,45 +78,47 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             // ---------- Flujo de entrada ----------
 
             composable(Rutas.SPLASH) {
-                // Pasa solo al Onboarding después de unos segundos.
-                LaunchedEffect(Unit) {
-                    delay(DURACION_SPLASH_MS)
-                    irYLimpiarPila(navController, Rutas.ONBOARDING)
-                }
-                PantallaPendiente(titulo = stringResource(R.string.titulo_splash))
+                // K-11: la barra de carga dura 2 s y luego avisa con onTerminar.
+                SplashScreen(onTerminar = { irYLimpiarPila(navController, Rutas.ONBOARDING) })
             }
 
             composable(Rutas.ONBOARDING) {
-                // Provisional: la Bienvenida actual hace de Onboarding hasta K-11.
-                WelcomeScreen(onEntrar = { irYLimpiarPila(navController, Rutas.LOGIN) })
+                // K-11: 3 páginas; "Empezar" y "Omitir" van a Login.
+                OnboardingScreen(onEmpezar = { irYLimpiarPila(navController, Rutas.LOGIN) })
             }
 
             composable(Rutas.LOGIN) {
-                // Solo visual (plan v4): "Iniciar sesión" entra a Inicio sin validar.
-                PantallaPendiente(
-                    titulo = stringResource(R.string.titulo_login),
-                    acciones = listOf(
-                        Accion(stringResource(R.string.accion_iniciar_sesion)) {
-                            irYLimpiarPila(navController, Rutas.HOME)
-                        }
-                    )
-                )
+                // K-14: solo visual; si el formato es válido entra a Inicio.
+                LoginScreen(onIngresar = { irYLimpiarPila(navController, Rutas.HOME) })
             }
 
             // ---------- Pestañas de la barra inferior ----------
 
             composable(Rutas.HOME) {
                 HomeScreen(
+                    onBuscar = { irASeccion(navController, Rutas.EXPLORAR) },
+                    onCategoria = { categoria -> irASeccion(navController, Rutas.explorar(categoria)) },
+                    onAbrirDetalle = { id -> navController.navigate(Rutas.detalle(id)) },
                     onExplorar = { irASeccion(navController, Rutas.EXPLORAR) },
-                    onFavoritos = { irASeccion(navController, Rutas.FAVORITOS) },
                     onGastronomia = { navController.navigate(Rutas.GASTRONOMIA) },
-                    onFestividades = { navController.navigate(Rutas.FESTIVIDADES) },
-                    onMapa = { irASeccion(navController, Rutas.MAPA) }
+                    onFestividades = { navController.navigate(Rutas.FESTIVIDADES) }
                 )
             }
 
-            composable(Rutas.EXPLORAR) {
-                ExplorarScreen(onAbrirDetalle = { id -> navController.navigate(Rutas.detalle(id)) })
+            composable(
+                route = Rutas.EXPLORAR_RUTA,
+                arguments = listOf(
+                    navArgument(Rutas.ARG_CATEGORIA) {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    }
+                )
+            ) { entry ->
+                ExplorarScreen(
+                    categoriaInicial = entry.arguments?.getString(Rutas.ARG_CATEGORIA),
+                    onAbrirDetalle = { id -> navController.navigate(Rutas.detalle(id)) }
+                )
             }
 
             composable(Rutas.MAPA) {
@@ -131,14 +131,10 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             }
 
             composable(Rutas.PERFIL) {
-                // K-14 reemplaza esto por PerfilScreen.
-                PantallaPendiente(
-                    titulo = stringResource(R.string.titulo_perfil),
-                    acciones = listOf(
-                        Accion(stringResource(R.string.accion_cerrar_sesion)) {
-                            irYLimpiarPila(navController, Rutas.LOGIN)
-                        }
-                    )
+                // K-14
+                PerfilScreen(
+                    onFavoritos = { irASeccion(navController, Rutas.FAVORITOS) },
+                    onCerrarSesion = { irYLimpiarPila(navController, Rutas.LOGIN) }
                 )
             }
 
@@ -151,7 +147,8 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 val id = entry.arguments?.getInt(Rutas.ARG_ID) ?: return@composable
                 DetalleScreen(
                     atractivoId = id,
-                    onVolver = { navController.popBackStack() }
+                    onVolver = { navController.popBackStack() },
+                    onAbrirDetalle = { otroId -> navController.navigate(Rutas.detalle(otroId)) }
                 )
             }
 
