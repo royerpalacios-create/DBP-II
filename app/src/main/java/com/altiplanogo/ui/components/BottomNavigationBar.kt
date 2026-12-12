@@ -17,13 +17,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.altiplanogo.R
 import com.altiplanogo.ui.navigation.Rutas
 import com.altiplanogo.ui.theme.AltiplanoGoTheme
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Place
+
+
 
 private data class Destino(val ruta: String, @StringRes val etiqueta: Int, val icono: ImageVector)
 
 private val destinos = listOf(
     Destino(Rutas.HOME, R.string.nav_inicio, Icons.Filled.Home),
     Destino(Rutas.EXPLORAR, R.string.nav_explorar, Icons.Filled.Search),
-    Destino(Rutas.FAVORITOS, R.string.nav_favoritos, Icons.Filled.Favorite)
+    Destino(Rutas.MAPA, R.string.nav_mapa, Icons.Filled.Place),
+    Destino(Rutas.FAVORITOS, R.string.nav_favoritos, Icons.Filled.Favorite),
+    Destino(Rutas.PERFIL, R.string.nav_perfil, Icons.Filled.Person)
 )
 
 /**
