@@ -40,6 +40,7 @@ import com.altiplanogo.R
 import com.altiplanogo.ui.components.coloresTarjeta
 import com.altiplanogo.ui.components.EncabezadoPantalla
 import com.altiplanogo.ui.theme.AltiplanoGoTheme
+import androidx.compose.ui.res.pluralStringResource
 
 /** Pantalla 08 de Stitch (visual): datos de ejemplo y el número real de favoritos. */
 @Composable
@@ -105,7 +106,7 @@ fun PerfilContenido(
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = stringResource(R.string.perfil_contador_favoritos, cantidadFavoritos),
+                text = pluralStringResource(R.plurals.perfil_contador_favoritos, cantidadFavoritos, cantidadFavoritos),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.secondary
             )

@@ -87,7 +87,10 @@
     <string name="login_boton_ingresar">Iniciar sesión</string>
     <string name="login_boton_crear">Crear cuenta</string>
     <string name="perfil_titulo">Perfil</string>
-    <string name="perfil_contador_favoritos">%1$d favoritos</string>
+    <plurals name="perfil_contador_favoritos">
+        <item quantity="one">%1$d favorito</item>
+        <item quantity="other">%1$d favoritos</item>
+    </plurals>
     <string name="perfil_menu_favoritos">Mis favoritos</string>
     <string name="perfil_menu_config">Configuración</string>
     <string name="perfil_menu_ayuda">Ayuda</string>
