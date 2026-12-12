@@ -25,9 +25,14 @@ object Rutas {
     const val ARG_ID = "id"
     const val ARG_CATEGORIA = "categoria"
 
+    /** J-12: el Mapa acepta un atractivo opcional para abrirse centrado en él. */
+    const val ARG_ATRACTIVO = "atractivoId"
+    const val MAPA_RUTA = "mapa?atractivoId={atractivoId}"
+
     /** Explorar acepta una categoría opcional para abrirse ya filtrado (K-12). */
     const val EXPLORAR_RUTA = "explorar?categoria={categoria}"
 
     fun detalle(id: Int) = "detalle/$id"
+    fun mapa(atractivoId: Int) = "mapa?atractivoId=$atractivoId"
     fun explorar(categoria: String) = "explorar?categoria=${Uri.encode(categoria)}"
 }

@@ -119,9 +119,22 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 )
             }
 
-            composable(Rutas.MAPA) {
+            composable(
+                route = Rutas.MAPA_RUTA,
+                arguments = listOf(
+                    navArgument(Rutas.ARG_ATRACTIVO) {
+                        type = NavType.IntType
+                        defaultValue = -1 // -1 = sin atractivo elegido
+                    }
+                )
+            ) { entry ->
                 // J-12: mapa con un pin por atractivo; la tarjeta abre el Detalle.
-                MapaScreen(onAbrirDetalle = { id -> navController.navigate(Rutas.detalle(id)) })
+                // Si viene desde "Ver en el mapa", se abre centrado en ese atractivo.
+                val id = entry.arguments?.getInt(Rutas.ARG_ATRACTIVO) ?: -1
+                MapaScreen(
+                    atractivoInicial = id.takeIf { it >= 0 },
+                    onAbrirDetalle = { otroId -> navController.navigate(Rutas.detalle(otroId)) }
+                )
             }
 
             composable(Rutas.FAVORITOS) {
@@ -146,7 +159,8 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 DetalleScreen(
                     atractivoId = id,
                     onVolver = { navController.popBackStack() },
-                    onAbrirDetalle = { otroId -> navController.navigate(Rutas.detalle(otroId)) }
+                    onAbrirDetalle = { otroId -> navController.navigate(Rutas.detalle(otroId)) },
+                    onVerEnMapa = { atractivoId -> irASeccion(navController, Rutas.mapa(atractivoId)) }
                 )
             }
 
