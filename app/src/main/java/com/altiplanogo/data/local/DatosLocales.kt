@@ -2,95 +2,184 @@ package com.altiplanogo.data.local
 
 import com.altiplanogo.R
 import com.altiplanogo.data.model.Atractivo
+import com.altiplanogo.data.model.Categoria
 import com.altiplanogo.data.model.Festividad
 import com.altiplanogo.data.model.Plato
 
 object DatosLocales {
 
-    // TODO (C-02): reemplazar por las imágenes reales (lago_titicaca.webp, etc.)
-    // en res/drawable. Mientras tanto todos usan esta imagen que ya existe.
+    // Se conserva como imagen provisional para platos y festividades; C-11 cambia las fichas de atractivos.
     private val imagenProvisional = R.drawable.placeholder_atractivo
 
+    // Calificaciones ilustrativas para la maqueta: no son reseñas verificadas ni provienen de usuarios.
     val atractivos = listOf(
         Atractivo(
             id = 1,
             nombre = "Lago Titicaca",
-            categoria = "Naturaleza",
-            descripcionCorta = "El lago navegable más alto del mundo, sagrado para los incas y compartido entre Perú y Bolivia.",
-            descripcionCompleta = "El Lago Titicaca se ubica a 3,810 m s. n. m., con una extensión aproximada de 8,560 km². Es considerado el lago navegable más alto del mundo y forma parte de la cuenca endorreica del sistema Titicaca–Desaguadero–Poopó–Salar de Coipasa. Su origen tectónico glacial y su ecosistema único permiten la vida en el altiplano, actuando como termorregulador ambiental. Alberga un importante componente cultural: es el lugar mítico de origen de la civilización inca, pues según la tradición, Manco Cápac y Mama Ocllo emergieron de sus aguas. Se divide en Lago Mayor (Chucuito) y Lago Menor (Wiñaymarca), unidos por el estrecho de Tiquina, y cuenta con 87 islas terrestres.",
-            imagen = imagenProvisional,
-            latitud = -15.8402, longitud = -69.3354, // referencial: verificar en Google Maps
-            fuente = "MINCETUR — Ficha de inventario del Lago Titicaca; Andina."
+            categoria = Categoria.NATURALEZA,
+            descripcionCorta = "Gran lago altoandino compartido por Perú y Bolivia, rodeado de paisajes y comunidades del altiplano.",
+            descripcionCompleta = "El lago Titicaca se encuentra a unos 3,810 m s. n. m. y forma parte de la frontera entre Perú y Bolivia. En la bahía de Puno se organizan recorridos lacustres hacia las islas y comunidades del lago. Es un paisaje natural y cultural de gran importancia para la región; las condiciones y rutas dependen del punto de visita elegido.",
+            imagen = R.drawable.foto_lago_titicaca_1,
+            latitud = -15.8402,
+            longitud = -70.02,
+            fuente = "MINCETUR: SIG Destino Lago Titicaca y ficha 960 (Uros; altura referencial).",
+            calificacion = 4.8,
+            altitud = 3810,
+            duracion = "2–3 h (sin contar traslados; estimado)",
+            galeria = listOf(R.drawable.foto_lago_titicaca_2, R.drawable.foto_lago_titicaca_3),
+            comoLlegar = "Desde Puno, dirígete al puerto lacustre y toma una embarcación autorizada hacia el sector que quieras visitar. La longitud del punto del mapa es referencial para la bahía de Puno.",
+            recomendaciones = listOf(
+                "Aclimátate a la altura, hidrátate y lleva protección solar.",
+                "Consulta el estado del lago y la salida de embarcaciones antes de viajar.",
+                "Respeta las indicaciones de las comunidades y no dejes residuos."
+            )
         ),
         Atractivo(
             id = 2,
             nombre = "Islas Uros",
-            categoria = "Cultura",
-            descripcionCorta = "Islas flotantes de totora habitadas por el pueblo uro, una de las culturas más antiguas del altiplano.",
-            descripcionCompleta = "Las Islas Flotantes de los Uros se ubican en el lago Titicaca, a unos 10 km al noroeste de Puno, a 3,810 m s. n. m. Están conformadas por aproximadamente 80 islas artificiales construidas con capas de totora, una planta acuática del lago. Cada isla pertenece generalmente a un clan familiar y alberga entre 3 y 10 familias. El pueblo uro se remonta a épocas preincas y se habría establecido en la meseta del Collao alrededor del año 1200 a. C. Su principal actividad económica actual es el turismo, y con la totora construyen sus viviendas, balsas y artesanías.",
-            imagen = imagenProvisional,
-            latitud = -15.8000, longitud = -69.9667, // referencial
-            fuente = "Perú Info — Los Uros: Pueblo ancestral; BBC Mundo."
+            categoria = Categoria.CULTURA,
+            descripcionCorta = "Islas flotantes construidas con totora y habitadas por comunidades uro en la bahía de Puno.",
+            descripcionCompleta = "Las Islas Flotantes de los Uros se ubican en la bahía de Puno, dentro de la Reserva Nacional del Titicaca, a unos 6 km de la ciudad. Las islas se construyen y mantienen con capas de totora, una planta acuática del lago. La visita permite conocer prácticas comunitarias vinculadas al uso de la totora, la pesca y la vida lacustre; hazlo con respeto a la comunidad anfitriona.",
+            imagen = R.drawable.foto_uros_1,
+            latitud = -15.8000,
+            longitud = -69.9667,
+            fuente = "MINCETUR: ficha de inventario 960, Islas Flotantes de los Uros.",
+            calificacion = 4.7,
+            altitud = 3810,
+            duracion = "2–3 h (incluye navegación; estimado)",
+            galeria = listOf(R.drawable.foto_uros_2, R.drawable.foto_uros_3),
+            comoLlegar = "Desde la Plaza de Armas de Puno, camina aproximadamente 1.5 km (15 min) hasta el puerto. Desde allí, la lancha recorre cerca de 6 km (30 min) hasta las islas. La ficha de MINCETUR registra visita todo el año, entre 06:00 y 15:00; confirma salidas localmente.",
+            recomendaciones = listOf(
+                "Pide permiso antes de fotografiar a personas o ingresar a espacios comunitarios.",
+                "Lleva una capa cortaviento y protección solar para el trayecto en lancha.",
+                "Sigue las indicaciones de la comunidad y de la Reserva Nacional."
+            )
         ),
         Atractivo(
             id = 3,
             nombre = "Isla Taquile",
-            categoria = "Cultura",
-            descripcionCorta = "Isla del Titicaca famosa por su arte textil declarado Patrimonio Inmaterial de la Humanidad por la UNESCO.",
-            descripcionCompleta = "Taquile, cuyo nombre significa “Tierra sagrada”, se ubica a 3,960 m de altitud en el lago Titicaca y forma parte del distrito de Amantaní. Tiene una longitud máxima de 5.72 km y 1.5 km de ancho, con más de 2,000 habitantes de raíces quechuas. Su arte textil fue reconocido por la UNESCO en 2005 como Patrimonio Cultural Inmaterial de la Humanidad. Los visitantes pueden realizar turismo vivencial, hospedarse con familias locales y recorrer senderos empedrados con vistas privilegiadas al lago. Cuenta además con la playa de Collata, considerada la más alta del mundo.",
-            imagen = imagenProvisional,
-            latitud = -15.7667, longitud = -69.6833, // referencial
-            fuente = "PromPerú — Y tú qué planes?; Andina."
+            categoria = Categoria.CULTURA,
+            descripcionCorta = "Isla del Titicaca reconocida por su tradición textil, inscrita por UNESCO como patrimonio cultural inmaterial.",
+            descripcionCompleta = "Taquile es una isla del lago Titicaca, a unos 36 km al este de Puno, en el distrito de Amantaní. La comunidad mantiene una tradición textil practicada por personas de distintas edades; UNESCO la inscribió en la Lista Representativa del Patrimonio Cultural Inmaterial en 2008, tras su proclamación original en 2005. El recorrido incluye caminos y subidas, con vistas del lago y espacios de vida comunitaria.",
+            imagen = R.drawable.foto_taquile_1,
+            latitud = -15.7667,
+            longitud = -69.6833,
+            fuente = "MINCETUR: ficha 959, Isla Taquile; UNESCO: elemento 00166.",
+            calificacion = 4.8,
+            altitud = 3950,
+            duracion = "2–3 h en la isla; 3 h de lancha por tramo (referencia MINCETUR)",
+            galeria = listOf(R.drawable.foto_taquile_2, R.drawable.foto_taquile_3),
+            comoLlegar = "Desde la Plaza de Armas de Puno, llega al puerto lacustre y toma una lancha a Taquile: MINCETUR registra 36 km y unas 3 h. En la isla se accede a pie; desde Puerto Chilcano hay una subida de 540 gradas y un sendero.",
+            recomendaciones = listOf(
+                "Usa calzado cómodo: hay escalinatas y senderos con pendientes.",
+                "Aclimátate a la altura y calcula el tiempo de navegación de ida y vuelta.",
+                "Compra artesanía directamente a la comunidad y solicita permiso para fotos."
+            )
         ),
         Atractivo(
             id = 4,
             nombre = "Sillustani",
-            categoria = "Arqueología",
-            descripcionCorta = "Necrópolis preincaica con chullpas gigantes de hasta 12 metros, construidas por la cultura Colla.",
-            descripcionCompleta = "El Complejo Arqueológico de Sillustani, construido en el siglo XIII por la civilización Colla antes de la dominación inca, es un centro funerario conformado por 91 torres funerarias o chullpas de diferentes dimensiones y estilos. Ocupa aproximadamente 60 hectáreas sobre una península desde donde se aprecia la laguna Umayo. Destaca la chullpa del Lagarto, de 12 metros de altura y 7.17 metros de diámetro en su base, decorada con un lagarto tallado. Las chullpas presentan tres tipos constructivos: bloques labrados, mampostería irregular y revoque de barro. Cada entrada está orientada hacia el este, en dirección al Sol.",
-            imagen = imagenProvisional,
-            latitud = -15.7214, longitud = -70.1586, // referencial
-            fuente = "MINCETUR — Ficha de inventario del Complejo Arqueológico de Sillustani."
+            categoria = Categoria.LUGARES,
+            descripcionCorta = "Complejo funerario prehispánico de chullpas junto a la laguna Umayo.",
+            descripcionCompleta = "El Complejo Arqueológico de Sillustani, en el distrito de Atuncolla, es un centro funerario de aproximadamente 60 hectáreas con 91 torres funerarias o chullpas. Se encuentra en una península junto a la laguna Umayo. Entre sus estructuras destaca la chullpa conocida como del Lagarto. El sitio reúne construcciones de distintas etapas de las sociedades Colla e Inca del altiplano.",
+            imagen = R.drawable.foto_sillustani_1,
+            latitud = -15.7214,
+            longitud = -70.1586,
+            fuente = "MINCETUR: ficha de inventario 424; Ministerio de Cultura: reapertura y ubicación de Sillustani.",
+            calificacion = 4.8,
+            altitud = 3902,
+            duracion = "2–3 h (recorrido estimado)",
+            galeria = listOf(R.drawable.foto_sillustani_2, R.drawable.foto_sillustani_3),
+            comoLlegar = "Desde Puno, toma transporte hacia la carretera Puno–Juliaca y el desvío a Atuncolla; continúa hasta el estacionamiento de Sillustani. MINCETUR registra un tramo final de unos 500 m a pie. El Ministerio de Cultura sitúa el complejo a 31 km de Puno.",
+            recomendaciones = listOf(
+                "Permanece en los senderos y no toques ni escales las chullpas.",
+                "Lleva abrigo: el viento junto a la laguna puede ser intenso.",
+                "Confirma horarios y tarifas vigentes con la administración del sitio."
+            )
         ),
         Atractivo(
             id = 5,
-            nombre = "Chucuito",
-            categoria = "Cultura",
-            descripcionCorta = "Pueblo histórico a orillas del Titicaca, conocido por el Templo de la Fertilidad (Inka Uyo).",
-            descripcionCompleta = "Chucuito es una localidad situada en una colina con vistas al lago Titicaca, cerca de Puno. Su principal atractivo arqueológico es Inka Uyo, conocido popularmente como el “Templo de la Fertilidad”, un conjunto de piedras talladas asociado a rituales de fertilidad. El pueblo conserva además una plaza principal de arquitectura colonial y tradiciones aimaras vivas. Se encuentra en la ruta que conecta Puno con otros sitios como Aramu Muru y Juli, y es un punto habitual en los tours de la ruta aimara.",
-            imagen = imagenProvisional,
-            latitud = -15.8947, longitud = -69.8889, // referencial
-            fuente = "GetYourGuide — Tour Chucuito / Ruta Aimara (información descriptiva del destino)."
+            nombre = "Chucuito — Inka Uyo",
+            categoria = Categoria.CULTURA,
+            descripcionCorta = "Sitio arqueológico de Chucuito, antigua capital Lupaca, junto al templo de Santo Domingo.",
+            descripcionCompleta = "Inka Uyo es un sitio arqueológico ubicado en la ciudad de Chucuito, a unos 18 km al sur de Puno. MINCETUR describe un recinto de estilo inca con muros de piedra labrada, cuya función original no está establecida con certeza. La denominación popular «Templo de la Fertilidad» no debe presentarse como una conclusión arqueológica: la ficha de MINCETUR advierte que esa interpretación carece de respaldo histórico documentado.",
+            imagen = R.drawable.foto_chucuito_1,
+            latitud = -15.8947,
+            longitud = -69.8889,
+            fuente = "MINCETUR: ficha de inventario 425, Sitio Arqueológico Inka Uyu.",
+            calificacion = 4.4,
+            altitud = 3873,
+            duracion = "1–2 h (estimado)",
+            galeria = listOf(R.drawable.foto_chucuito_2, R.drawable.foto_chucuito_3),
+            comoLlegar = "Desde Puno, toma una combi hacia Chucuito (MINCETUR registra 18 km y unos 20 min). Desde la plaza de armas, el sitio queda a unos 300 m, aproximadamente 5 min a pie.",
+            recomendaciones = listOf(
+                "Interpreta el sitio como patrimonio arqueológico; evita repetir leyendas como hechos comprobados.",
+                "Respeta las piedras y las indicaciones de conservación.",
+                "MINCETUR lista visita diaria de 08:00 a 16:00; confirma el horario antes de salir."
+            )
         ),
         Atractivo(
             id = 6,
             nombre = "Pucará",
-            categoria = "Arqueología",
-            descripcionCorta = "Cuna de la cultura Pucará (1400 a.C.), famosa por sus monolitos, cerámica y el Torito de Pucará.",
-            descripcionCompleta = "Pucará es una localidad ubicada a 61 km al norte de Juliaca, en la provincia de Lampa, a 3,910 m s. n. m. Fue el centro de la cultura Pucará, que se desarrolló aproximadamente desde el año 1400 a. C. y destacó por sus grandes construcciones, monumentos, estelas de piedra tallada y alfarería. Entre sus atractivos figuran el Museo Lítico de Pukara, el Museo de Cerámica, la zona arqueológica de Kalasaya y la Plaza del Torito, donde se celebra la tradición del “Torito de Pucará”. En época republicana, Simón Bolívar pasó por Pucará en 1825, episodio recordado por la “Oración de Pucará”.",
-            imagen = imagenProvisional,
-            latitud = -15.0420, longitud = -70.3681,
-            fuente = "Kiddle — Pucará (Lampa); Municipalidad Distrital de Pucará."
+            categoria = Categoria.LUGARES,
+            descripcionCorta = "Localidad de Lampa cuyo Museo Lítico conserva estelas y monolitos de la cultura Pukara.",
+            descripcionCompleta = "Pucará, en la provincia de Lampa, es un destino cultural asociado a la cultura preincaica Pukara. El Museo Lítico de Pukara, administrado por el Ministerio de Cultura, conserva estelas de granito y monolitos con figuras zoomorfas y antropomorfas. El museo está en Jr. Lima s/n y el horario publicado es de martes a domingo, de 08:30 a 17:30. La altitud mostrada es una estimación topográfica para el punto del mapa.",
+            imagen = R.drawable.foto_pucara_1,
+            latitud = -15.0420,
+            longitud = -70.3681,
+            fuente = "Ministerio de Cultura: Museo Lítico de Pukara; altura aproximada SRTM 90 m vía OpenTopoData.",
+            calificacion = 4.5,
+            altitud = 3884,
+            duracion = "1–2 h (museo; estimado)",
+            galeria = listOf(R.drawable.foto_pucara_2, R.drawable.foto_pucara_3),
+            comoLlegar = "Llega a la localidad de Pucará y dirígete al Museo Lítico, en Jr. Lima s/n. La página del Ministerio de Cultura publica el horario de martes a domingo, 08:30–17:30; confirma el traslado y la apertura antes del viaje.",
+            recomendaciones = listOf(
+                "Planifica la visita dentro del horario publicado por el Ministerio de Cultura.",
+                "No toques las piezas expuestas ni uses flash donde esté restringido.",
+                "Si visitas otros espacios de la localidad, consulta previamente su acceso."
+            )
         ),
         Atractivo(
             id = 7,
             nombre = "Cañón de Tinajani",
-            categoria = "Naturaleza",
-            descripcionCorta = "Bosque de piedra de 250 hectáreas con formaciones rocosas de hasta 50 metros en Ayaviri.",
-            descripcionCompleta = "El Cañón de Tinajani se ubica a 14 km al sur de Ayaviri, en la provincia de Melgar, a 3,960 m s. n. m. Se extiende sobre 250 hectáreas de un territorio dominado por gigantes de piedra que superan los 50 metros de altura, esculpidos por el viento, la lluvia y el tiempo. Es un destino ideal para senderismo, escalada y ciclismo. En el sector de Keñuacuyo abundan los queñuales, y desde otro sector se observa “la torre”, un farallón rojizo que aparece en la moneda de un sol. Cada julio se celebra allí un festival de danzas.",
-            imagen = imagenProvisional,
-            latitud = -14.9833, longitud = -70.6167, // referencial
-            fuente = "El Comercio — Checklist Viajero; MINCETUR — Ficha de inventario del Cañón de Tinajani."
+            categoria = Categoria.NATURALEZA,
+            descripcionCorta = "Paisaje geológico de formaciones sedimentarias rojizas, a 14 km al sur de Ayaviri.",
+            descripcionCompleta = "El Cañón de Tinajani, en la provincia de Melgar, comprende unas 250 hectáreas de formaciones sedimentarias rojizas. MINCETUR registra una altitud de 3,960 m s. n. m. y lo ubica a 14 km al sur de Ayaviri. Es un paisaje de interés geológico y cultural, visitado para caminatas, observación del entorno y actividades comunitarias. El acceso requiere coordinación previa con la comunidad de Tinajani.",
+            imagen = R.drawable.foto_tinajani_1,
+            latitud = -14.9833,
+            longitud = -70.6167,
+            fuente = "MINCETUR: ficha de inventario 462, Cañón de Tinajani.",
+            calificacion = 4.7,
+            altitud = 3960,
+            duracion = "2–3 h (recorrido estimado)",
+            galeria = listOf(R.drawable.foto_tinajani_2),
+            comoLlegar = "Desde Ayaviri, el inventario de MINCETUR registra unos 14 km y 21 min en automóvil hasta Tinajani. El ingreso es libre, previa coordinación con la comunidad. Confirma el acceso y el estado de la ruta antes de salir.",
+            recomendaciones = listOf(
+                "Coordina la visita con la comunidad local antes de ingresar.",
+                "Lleva agua, abrigo y calzado para terreno irregular; el sitio está a gran altitud.",
+                "No subas a formaciones inestables ni dejes residuos."
+            )
         ),
         Atractivo(
             id = 8,
             nombre = "Cutimbo",
-            categoria = "Arqueología",
-            descripcionCorta = "Sitio arqueológico con chullpas y arte rupestre sobre una meseta con vistas al altiplano.",
-            descripcionCompleta = "Cutimbo es un complejo arqueológico ubicado en el distrito de Pichacani, provincia y departamento de Puno, a aproximadamente 4,000 m s. n. m. El sitio se asienta sobre una meseta volcánica y alberga chullpas o torres funerarias de épocas preincaicas e incaicas, además de pinturas rupestres y estructuras asociadas a rituales funerarios. Ofrece vistas panorámicas del altiplano y del lago Titicaca. Es un destino menos concurrido que Sillustani, lo que permite una visita más tranquila y un contacto directo con el paisaje y la arqueología del altiplano.",
-            imagen = imagenProvisional,
-            latitud = -16.0167, longitud = -70.0500, // referencial
-            fuente = "Información turística regional de Puno. Pendiente contrastar con el Ministerio de Cultura o DIRCETUR Puno."
+            categoria = Categoria.LUGARES,
+            descripcionCorta = "Complejo arqueológico de Pichacani-Laraqueri con estructuras funerarias tipo chullpa.",
+            descripcionCompleta = "Cutimbo es un complejo arqueológico del distrito de Pichacani-Laraqueri, en la región Puno. El Ministerio de Cultura describe estructuras funerarias tipo chullpa y técnicas constructivas vinculadas a las sociedades prehispánicas del altiplano. La altitud mostrada es una estimación topográfica para el punto del mapa (modelo SRTM de 90 m), no una cifra publicada en la nota del Ministerio de Cultura.",
+            imagen = R.drawable.foto_cutimbo_1,
+            latitud = -16.0167,
+            longitud = -70.0500,
+            fuente = "Ministerio de Cultura: nota sobre Cutimbo (04-05-2026); altura aproximada SRTM 90 m vía OpenTopoData.",
+            calificacion = 4.5,
+            altitud = 3943,
+            duracion = "1–2 h (estimado; verificar apertura)",
+            galeria = listOf(R.drawable.foto_cutimbo_2, R.drawable.foto_cutimbo_3),
+            comoLlegar = "El sitio se encuentra en el distrito de Pichacani-Laraqueri. Organiza el traslado desde Puno con un operador o contacto local y confirma previamente el acceso y horario con la Dirección Desconcentrada de Cultura de Puno; la fuente consultada no publica una ruta detallada.",
+            recomendaciones = listOf(
+                "Confirma con la autoridad cultural local si el acceso está habilitado el día de la visita.",
+                "Respeta las estructuras, permanece en los recorridos habilitados y no muevas piedras.",
+                "Lleva agua, protección solar y abrigo para las condiciones del altiplano."
+            )
         )
     )
 
