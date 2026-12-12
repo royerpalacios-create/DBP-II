@@ -1,34 +1,19 @@
 <resources>
     <string name="app_name">Altiplano GO</string>
 
-    <!-- Pantallas provisionales (se reemplazan por las de Kevin) -->
-    <string name="en_construccion">En construcción</string>
-    <string name="titulo_bienvenida">Bienvenida</string>
-    <string name="titulo_inicio">Inicio</string>
     <string name="titulo_explorar">Explorar</string>
-    <string name="titulo_detalle">Detalle del atractivo %1$d</string>
     <string name="titulo_favoritos">Favoritos</string>
-    <string name="titulo_mapa">Mapa</string>
     <string name="titulo_gastronomia">Gastronomía</string>
     <string name="titulo_festividades">Festividades</string>
 
-    <string name="accion_entrar">Entrar</string>
     <string name="accion_explorar">Explorar atractivos</string>
-    <string name="accion_favoritos">Ver favoritos</string>
-    <string name="accion_mapa">Ver mapa</string>
-    <string name="accion_gastronomia">Gastronomía</string>
-    <string name="accion_festividades">Festividades</string>
-    <string name="accion_abrir_detalle">Abrir detalle de ejemplo (id %1$d)</string>
     <string name="accion_volver">Volver</string>
+    <string name="en_construccion">En construcción</string>
 
     <!-- Pantallas reales (Kevin) -->
-    <string name="bienvenida_lema">Descubre la región Puno</string>
-    <string name="bienvenida_descripcion">Lagos, islas, templos y sabores del altiplano en tu bolsillo.</string>
 
     <string name="home_saludo">Hola, viajero 👋</string>
     <string name="home_subtitulo">¿Qué quieres descubrir hoy?</string>
-    <string name="home_explorar_titulo">Explora los atractivos</string>
-    <string name="home_explorar_descripcion">Busca y conoce los lugares imperdibles del altiplano.</string>
 
     <string name="explorar_buscar">Buscar lugares, islas, sabores…</string>
     <string name="explorar_sin_resultados">No se encontraron atractivos</string>
@@ -41,10 +26,7 @@
 
     <string name="detalle_no_encontrado">No se encontró el atractivo</string>
     <string name="detalle_acerca">Sobre este lugar</string>
-    <string name="detalle_ubicacion">Ubicación</string>
-    <string name="detalle_coordenadas">Lat: %1$s · Lon: %2$s</string>
     <string name="detalle_ver_mapa">Ver en el mapa</string>
-    <string name="detalle_sin_app_mapas">No hay una aplicación de mapas instalada. Usa estas coordenadas para ubicar el lugar.</string>
 
     <string name="nav_inicio">Inicio</string>
     <string name="nav_explorar">Explorar</string>
@@ -55,13 +37,8 @@
     <string name="festividad_fecha_lugar">%1$s · %2$s</string>
 
     <!-- J-11: rediseño Stitch -->
-    <string name="titulo_splash">Altiplano GO</string>
-    <string name="titulo_login">Iniciar sesión</string>
-    <string name="titulo_perfil">Perfil</string>
     <string name="nav_mapa">Mapa</string>
     <string name="nav_perfil">Perfil</string>
-    <string name="accion_iniciar_sesion">Iniciar sesión</string>
-    <string name="accion_cerrar_sesion">Cerrar sesión</string>
 
     <!-- K-10 a K-14: rediseño Stitch (Kevin) -->
     <string name="splash_subtitulo">PUNO · PERÚ</string>

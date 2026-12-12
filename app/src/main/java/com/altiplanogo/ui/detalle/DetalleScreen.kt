@@ -1,8 +1,5 @@
 package com.altiplanogo.ui.detalle
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -39,14 +36,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -78,6 +71,7 @@ fun DetalleScreen(
     atractivoId: Int,
     onVolver: () -> Unit,
     onAbrirDetalle: (Int) -> Unit,
+    onVerEnMapa: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DetalleViewModel = viewModel(),
     cercanosViewModel: CercanosViewModel = viewModel()
@@ -95,6 +89,7 @@ fun DetalleScreen(
         onVolver = onVolver,
         onFavorito = viewModel::alternarFavorito,
         onAbrirDetalle = onAbrirDetalle,
+        onVerEnMapa = onVerEnMapa,
         modifier = modifier
     )
 }
@@ -106,6 +101,7 @@ fun DetalleContenido(
     onVolver: () -> Unit,
     onFavorito: () -> Unit,
     onAbrirDetalle: (Int) -> Unit,
+    onVerEnMapa: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (atractivo == null) {
@@ -122,9 +118,6 @@ fun DetalleContenido(
         }
         return
     }
-
-    val context = LocalContext.current
-    var sinAppMapas by remember { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxSize()) {
         Column(
@@ -284,19 +277,6 @@ fun DetalleContenido(
                         }
                     }
                 }
-
-                if (sinAppMapas) {
-                    Text(
-                        text = stringResource(R.string.detalle_sin_app_mapas) + " " +
-                            stringResource(
-                                R.string.detalle_coordenadas,
-                                atractivo.latitud.toString(),
-                                atractivo.longitud.toString()
-                            ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
             }
         }
 
@@ -305,17 +285,8 @@ fun DetalleContenido(
             BotonDorado(
                 texto = stringResource(R.string.detalle_ver_mapa),
                 icono = Icons.Rounded.Place,
-                onClick = {
-                    val uri = Uri.parse(
-                        "geo:${atractivo.latitud},${atractivo.longitud}" +
-                            "?q=${atractivo.latitud},${atractivo.longitud}(${Uri.encode(atractivo.nombre)})"
-                    )
-                    try {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-                    } catch (e: ActivityNotFoundException) {
-                        sinAppMapas = true // plan B: se muestran las coordenadas
-                    }
-                },
+                // J-12: abre la pestaña Mapa de la app, centrada en este atractivo.
+                onClick = { onVerEnMapa(atractivo.id) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
@@ -390,7 +361,7 @@ private fun DetallePreview() {
         DetalleContenido(
             atractivo = DatosLocales.atractivos.first().copy(esFavorito = true),
             cercanos = DatosLocales.atractivos.drop(1).take(3),
-            onVolver = {}, onFavorito = {}, onAbrirDetalle = {}
+            onVolver = {}, onFavorito = {}, onAbrirDetalle = {}, onVerEnMapa = {}
         )
     }
 }

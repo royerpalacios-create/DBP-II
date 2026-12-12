@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -45,6 +46,7 @@ import org.osmdroid.views.overlay.Marker
 /** Centro inicial: región Puno, con el lago y los atractivos a la vista. */
 private val CENTRO_PUNO = GeoPoint(-15.5, -70.0)
 private const val ZOOM_INICIAL = 8.0
+private const val ZOOM_DETALLE = 11.0
 
 /**
  * Pantalla 06 de Stitch (J-12): mapa de OpenStreetMap (osmdroid) con sus colores normales,
@@ -53,6 +55,7 @@ private const val ZOOM_INICIAL = 8.0
  */
 @Composable
 fun MapaScreen(
+    atractivoInicial: Int?,
     onAbrirDetalle: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MapaViewModel = viewModel()
@@ -61,9 +64,15 @@ fun MapaScreen(
     val atractivos by viewModel.atractivos.collectAsStateWithLifecycle()
     val seleccionado by viewModel.seleccionado.collectAsStateWithLifecycle()
 
+    // Desde "Ver en el mapa" del Detalle: abre la tarjeta de ese atractivo.
+    LaunchedEffect(atractivoInicial) {
+        if (atractivoInicial != null) viewModel.onSeleccionar(atractivoInicial)
+    }
+
     Box(modifier = modifier.fillMaxSize()) {
         MapaOsm(
             atractivos = atractivos,
+            seleccionado = seleccionado,
             colorPin = MaterialTheme.colorScheme.primary.toArgb(),
             onPinTocado = viewModel::onSeleccionar,
             onMapaTocado = { viewModel.onSeleccionar(null) }
@@ -100,6 +109,7 @@ fun MapaScreen(
 @Composable
 private fun MapaOsm(
     atractivos: List<Atractivo>,
+    seleccionado: Atractivo?,
     colorPin: Int,
     onPinTocado: (Int) -> Unit,
     onMapaTocado: () -> Unit
@@ -121,6 +131,13 @@ private fun MapaOsm(
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observador)
             mapa.onDetach()
+        }
+    }
+
+    // Centra el mapa en el pin elegido (desde el Detalle o al tocarlo).
+    LaunchedEffect(seleccionado?.id) {
+        seleccionado?.let {
+            mapa.controller.animateTo(GeoPoint(it.latitud, it.longitud), ZOOM_DETALLE, 800L)
         }
     }
 
@@ -181,9 +198,8 @@ private fun crearPin(
     icon = ContextCompat.getDrawable(mapa.context, org.osmdroid.library.R.drawable.marker_default)
         ?.mutate()
         ?.apply { setTint(colorPin) }
-    setOnMarkerClickListener { _, vista ->
-        onPinTocado(atractivo.id)
-        vista.controller.animateTo(position)
+    setOnMarkerClickListener { _, _ ->
+        onPinTocado(atractivo.id) // el centrado lo hace LaunchedEffect(seleccionado)
         true // true = no mostramos la burbuja de osmdroid, usamos la TarjetaMapa
     }
 }
