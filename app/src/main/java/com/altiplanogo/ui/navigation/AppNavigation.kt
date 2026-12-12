@@ -8,7 +8,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -16,9 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.altiplanogo.R
 import com.altiplanogo.ui.components.BottomNavigationBar
-import com.altiplanogo.ui.components.PantallaPendiente
 import com.altiplanogo.ui.detalle.DetalleScreen
 import com.altiplanogo.ui.explorar.ExplorarScreen
 import com.altiplanogo.ui.favoritos.FavoritosScreen
@@ -26,6 +23,7 @@ import com.altiplanogo.ui.festividades.FestividadesScreen
 import com.altiplanogo.ui.gastronomia.GastronomiaScreen
 import com.altiplanogo.ui.home.HomeScreen
 import com.altiplanogo.ui.login.LoginScreen
+import com.altiplanogo.ui.mapa.MapaScreen
 import com.altiplanogo.ui.onboarding.OnboardingScreen
 import com.altiplanogo.ui.perfil.PerfilScreen
 import com.altiplanogo.ui.splash.SplashScreen
@@ -45,7 +43,7 @@ private val rutasConBarra = setOf(
  * J-11 (rediseño Stitch): flujo Splash → Onboarding → Login → Inicio.
  * Ninguna de esas tres pantallas queda en la pila: "atrás" desde Inicio cierra la app.
  * Splash, Onboarding, Login y Perfil ya usan las pantallas de Kevin (K-11, K-14).
- * Mapa sigue como PantallaPendiente hasta J-12.
+ * J-12: Mapa con Google Maps (MapaScreen).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -122,8 +120,8 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             }
 
             composable(Rutas.MAPA) {
-                // J-12 reemplaza esto por el mapa real.
-                PantallaPendiente(titulo = stringResource(R.string.titulo_mapa))
+                // J-12: mapa con un pin por atractivo; la tarjeta abre el Detalle.
+                MapaScreen(onAbrirDetalle = { id -> navController.navigate(Rutas.detalle(id)) })
             }
 
             composable(Rutas.FAVORITOS) {

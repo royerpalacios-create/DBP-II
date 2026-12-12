@@ -53,6 +53,7 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons.core)
+    implementation(libs.osmdroid.android) // J-12: mapa de OpenStreetMap
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
