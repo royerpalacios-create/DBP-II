@@ -2,70 +2,62 @@ package com.altiplanogo.ui.components
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.altiplanogo.R
 import com.altiplanogo.ui.navigation.Rutas
 import com.altiplanogo.ui.theme.AltiplanoGoTheme
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Place
-
-
 
 private data class Destino(val ruta: String, @StringRes val etiqueta: Int, val icono: ImageVector)
 
 private val destinos = listOf(
-    Destino(Rutas.HOME, R.string.nav_inicio, Icons.Filled.Home),
-    Destino(Rutas.EXPLORAR, R.string.nav_explorar, Icons.Filled.Search),
-    Destino(Rutas.MAPA, R.string.nav_mapa, Icons.Filled.Place),
-    Destino(Rutas.FAVORITOS, R.string.nav_favoritos, Icons.Filled.Favorite),
-    Destino(Rutas.PERFIL, R.string.nav_perfil, Icons.Filled.Person)
+    Destino(Rutas.HOME, R.string.nav_inicio, Icons.Rounded.Home),
+    Destino(Rutas.EXPLORAR, R.string.nav_explorar, Icons.Rounded.Search),
+    Destino(Rutas.MAPA, R.string.nav_mapa, Icons.Rounded.Place),
+    Destino(Rutas.FAVORITOS, R.string.nav_favoritos, Icons.Rounded.Favorite),
+    Destino(Rutas.PERFIL, R.string.nav_perfil, Icons.Rounded.Person)
 )
 
-/**
- * Barra inferior (diseño de Kevin). Johan la coloca en el Scaffold de AppNavigation (J-04):
- *
- *     val entrada by navController.currentBackStackEntryAsState()
- *     val ruta = entrada?.destination?.route
- *     Scaffold(bottomBar = {
- *         if (ruta in listOf(Rutas.HOME, Rutas.EXPLORAR, Rutas.FAVORITOS)) {
- *             BottomNavigationBar(rutaActual = ruta, onNavegar = { destino ->
- *                 navController.navigate(destino) {
- *                     popUpTo(Rutas.HOME)
- *                     launchSingleTop = true
- *                 }
- *             })
- *         }
- *     }) { innerPadding ->
- *         NavHost(..., modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding))
- *     }
- *
- * El consumeWindowInsets evita que las pantallas sumen otra vez el espacio de la barra de estado.
- */
+/** Barra inferior de 5 pestañas: la activa se ve dorada y las demás grises. */
 @Composable
 fun BottomNavigationBar(
     rutaActual: String?,
     onNavegar: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    NavigationBar(modifier = modifier) {
+    NavigationBar(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier
+    ) {
         destinos.forEach { destino ->
             val etiqueta = stringResource(destino.etiqueta)
             NavigationBarItem(
                 selected = rutaActual == destino.ruta,
                 onClick = { onNavegar(destino.ruta) },
                 icon = { Icon(destino.icono, contentDescription = etiqueta) },
-                label = { Text(etiqueta) }
+                label = { Text(etiqueta) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    indicatorColor = Color.Transparent,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             )
         }
     }

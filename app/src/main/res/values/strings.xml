@@ -25,12 +25,12 @@
     <string name="bienvenida_lema">Descubre la región Puno</string>
     <string name="bienvenida_descripcion">Lagos, islas, templos y sabores del altiplano en tu bolsillo.</string>
 
-    <string name="home_saludo">¡Bienvenido a Altiplano GO!</string>
+    <string name="home_saludo">Hola, viajero 👋</string>
     <string name="home_subtitulo">¿Qué quieres descubrir hoy?</string>
     <string name="home_explorar_titulo">Explora los atractivos</string>
     <string name="home_explorar_descripcion">Busca y conoce los lugares imperdibles del altiplano.</string>
 
-    <string name="explorar_buscar">Buscar atractivo</string>
+    <string name="explorar_buscar">Buscar lugares, islas, sabores…</string>
     <string name="explorar_sin_resultados">No se encontraron atractivos</string>
     <string name="explorar_sin_resultados_ayuda">Prueba con otro nombre, por ejemplo: Titicaca.</string>
 
@@ -40,10 +40,10 @@
     <string name="favorito_quitar">Quitar de favoritos</string>
 
     <string name="detalle_no_encontrado">No se encontró el atractivo</string>
-    <string name="detalle_acerca">Acerca de este lugar</string>
+    <string name="detalle_acerca">Sobre este lugar</string>
     <string name="detalle_ubicacion">Ubicación</string>
     <string name="detalle_coordenadas">Lat: %1$s · Lon: %2$s</string>
-    <string name="detalle_ver_mapa">Ver en mapa</string>
+    <string name="detalle_ver_mapa">Ver en el mapa</string>
     <string name="detalle_sin_app_mapas">No hay una aplicación de mapas instalada. Usa estas coordenadas para ubicar el lugar.</string>
 
     <string name="nav_inicio">Inicio</string>
@@ -62,4 +62,51 @@
     <string name="nav_perfil">Perfil</string>
     <string name="accion_iniciar_sesion">Iniciar sesión</string>
     <string name="accion_cerrar_sesion">Cerrar sesión</string>
+
+    <!-- K-10 a K-14: rediseño Stitch (Kevin) -->
+    <string name="splash_subtitulo">PUNO · PERÚ</string>
+    <string name="onb_titulo_1">Descubre Puno</string>
+    <string name="onb_texto_1">Lagos, islas y ruinas milenarias del altiplano, a un toque de distancia.</string>
+    <string name="onb_titulo_2">Vive la cultura</string>
+    <string name="onb_texto_2">Conoce festividades, sabores y tradiciones que se mantienen vivas.</string>
+    <string name="onb_titulo_3">Guarda tus favoritos</string>
+    <string name="onb_texto_3">Marca los lugares que te gustan y encuéntralos cuando los necesites.</string>
+    <string name="onb_continuar">Continuar</string>
+    <string name="onb_empezar">Empezar</string>
+    <string name="onb_omitir">Omitir</string>
+    <string name="login_titulo">Bienvenido a Altiplano GO</string>
+    <string name="login_subtitulo">Inicia sesión para guardar tus lugares favoritos</string>
+    <string name="login_tab_ingresar">Iniciar sesión</string>
+    <string name="login_tab_crear">Crear cuenta</string>
+    <string name="login_nombre">Nombre</string>
+    <string name="login_correo">Correo electrónico</string>
+    <string name="login_contrasena">Contraseña</string>
+    <string name="login_error_correo">Escribe un correo válido</string>
+    <string name="login_error_contrasena">Mínimo 8 caracteres</string>
+    <string name="login_olvido">¿Olvidaste tu contraseña?</string>
+    <string name="login_boton_ingresar">Iniciar sesión</string>
+    <string name="login_boton_crear">Crear cuenta</string>
+    <string name="perfil_titulo">Perfil</string>
+    <string name="perfil_contador_favoritos">%1$d favoritos</string>
+    <string name="perfil_menu_favoritos">Mis favoritos</string>
+    <string name="perfil_menu_config">Configuración</string>
+    <string name="perfil_menu_ayuda">Ayuda</string>
+    <string name="perfil_cerrar_sesion">Cerrar sesión</string>
+    <string name="home_buscar">Buscar lugares…</string>
+    <string name="home_hero_titulo">Descubre el Lago Titicaca</string>
+    <string name="home_hero_texto">El lago navegable más alto del mundo te espera.</string>
+    <string name="home_categorias">Categorías</string>
+    <string name="home_destacados">Destacados</string>
+    <string name="home_experiencias">Experiencias que no te puedes perder</string>
+    <string name="home_sabores">🍲 Sabores del altiplano</string>
+    <string name="explorar_todos">Todos</string>
+    <string name="detalle_duracion">Duración</string>
+    <string name="detalle_altitud">Altitud</string>
+    <string name="detalle_calificacion">Calificación</string>
+    <string name="detalle_galeria">Galería</string>
+    <string name="detalle_como_llegar">Cómo llegar</string>
+    <string name="detalle_recomendaciones">Recomendaciones</string>
+    <string name="detalle_cercanos">Lugares cercanos</string>
+    <string name="favoritos_ubicacion">Puno, Perú</string>
+    <string name="tarjeta_ver_detalle">Ver detalle</string>
 </resources>

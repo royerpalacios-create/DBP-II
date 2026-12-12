@@ -1,5 +1,7 @@
 package com.altiplanogo.ui.navigation
 
+import android.net.Uri
+
 /**
  * Todas las rutas de la app en un solo lugar.
  * Nadie escribe "detalle/3" a mano: se usa Rutas.detalle(3).
@@ -21,6 +23,11 @@ object Rutas {
     const val FESTIVIDADES = "festividades"
 
     const val ARG_ID = "id"
+    const val ARG_CATEGORIA = "categoria"
+
+    /** Explorar acepta una categoría opcional para abrirse ya filtrado (K-12). */
+    const val EXPLORAR_RUTA = "explorar?categoria={categoria}"
 
     fun detalle(id: Int) = "detalle/$id"
+    fun explorar(categoria: String) = "explorar?categoria=${Uri.encode(categoria)}"
 }
