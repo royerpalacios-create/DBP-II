@@ -53,4 +53,13 @@
     <string name="gastronomia_ayuda">Sabores típicos de la región</string>
     <string name="festividades_ayuda">Fiestas que mantienen viva la cultura</string>
     <string name="festividad_fecha_lugar">%1$s · %2$s</string>
+
+    <!-- J-11: rediseño Stitch -->
+    <string name="titulo_splash">Altiplano GO</string>
+    <string name="titulo_login">Iniciar sesión</string>
+    <string name="titulo_perfil">Perfil</string>
+    <string name="nav_mapa">Mapa</string>
+    <string name="nav_perfil">Perfil</string>
+    <string name="accion_iniciar_sesion">Iniciar sesión</string>
+    <string name="accion_cerrar_sesion">Cerrar sesión</string>
 </resources>
