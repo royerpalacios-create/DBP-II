@@ -89,4 +89,8 @@
     <string name="detalle_cercanos">Lugares cercanos</string>
     <string name="favoritos_ubicacion">Puno, Perú</string>
     <string name="tarjeta_ver_detalle">Ver detalle</string>
+    <string name="perfil_menu_acerca">Acerca de</string>
+    <string name="acerca_titulo">Acerca de Altiplano GO</string>
+    <string name="acerca_texto">Altiplano GO v1.0\n\nFotos: Wikimedia Commons (CC BY-SA / CC BY). Créditos completos en el README.\n\nMapa: © OpenStreetMap contributors</string>
+    <string name="acerca_cerrar">Cerrar</string>
 </resources>

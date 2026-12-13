@@ -21,26 +21,31 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.altiplanogo.R
-import com.altiplanogo.ui.components.coloresTarjeta
 import com.altiplanogo.ui.components.EncabezadoPantalla
+import com.altiplanogo.ui.components.coloresTarjeta
 import com.altiplanogo.ui.theme.AltiplanoGoTheme
-import androidx.compose.ui.res.pluralStringResource
 
 /** Pantalla 08 de Stitch (visual): datos de ejemplo y el número real de favoritos. */
 @Composable
@@ -71,6 +76,9 @@ fun PerfilContenido(
     onCerrarSesion: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // rememberSaveable: el diálogo no se cierra al girar el teléfono
+    var mostrarAcercaDe by rememberSaveable { mutableStateOf(false) }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -106,7 +114,11 @@ fun PerfilContenido(
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = pluralStringResource(R.plurals.perfil_contador_favoritos, cantidadFavoritos, cantidadFavoritos),
+                text = pluralStringResource(
+                    R.plurals.perfil_contador_favoritos,
+                    cantidadFavoritos,
+                    cantidadFavoritos
+                ),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.secondary
             )
@@ -117,6 +129,11 @@ fun PerfilContenido(
             FilaMenu(Icons.Rounded.Settings, stringResource(R.string.perfil_menu_config), onClick = {})
             FilaMenu(Icons.Rounded.Info, stringResource(R.string.perfil_menu_ayuda), onClick = {})
             FilaMenu(
+                icono = Icons.Rounded.Info,
+                texto = stringResource(R.string.perfil_menu_acerca),
+                onClick = { mostrarAcercaDe = true }
+            )
+            FilaMenu(
                 icono = Icons.AutoMirrored.Rounded.ExitToApp,
                 texto = stringResource(R.string.perfil_cerrar_sesion),
                 onClick = onCerrarSesion,
@@ -124,6 +141,21 @@ fun PerfilContenido(
             )
         }
         Spacer(Modifier.height(16.dp))
+    }
+
+    // Diálogo "Acerca de": versión y créditos de fotos y mapa (las licencias piden dar crédito)
+    if (mostrarAcercaDe) {
+        AlertDialog(
+            onDismissRequest = { mostrarAcercaDe = false },
+            title = { Text(stringResource(R.string.acerca_titulo)) },
+            text = { Text(stringResource(R.string.acerca_texto)) },
+            confirmButton = {
+                TextButton(onClick = { mostrarAcercaDe = false }) {
+                    Text(stringResource(R.string.acerca_cerrar))
+                }
+            },
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
+        )
     }
 }
 
