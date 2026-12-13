@@ -1,6 +1,5 @@
 package com.altiplanogo.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -22,33 +21,44 @@ private val EsquemaClaro = lightColorScheme(
     onSurface = Piedra
 )
 
+// Esquema del diseño Stitch "Premium Dark + Andean Heritage".
 private val EsquemaOscuro = darkColorScheme(
-    primary = Color(0xFF9CC3EA),
-    onPrimary = AzulProfundo,
-    primaryContainer = AzulLago,
+    primary = OroPrimario,
+    onPrimary = Color.Black,
+    primaryContainer = OroOscuro,
     onPrimaryContainer = Color.White,
-    secondary = Color(0xFFE8987A),
-    onSecondary = Color(0xFF4A1A0B),
-    tertiary = Dorado,
-    onTertiary = AzulProfundo,
-    background = Piedra,
-    onBackground = Color(0xFFE6E1D9),
-    surface = Piedra,
-    onSurface = Color(0xFFE6E1D9)
+    secondary = OroClaro,
+    onSecondary = Color.Black,
+    tertiary = OroClaro,
+    onTertiary = Color.Black,
+    background = FondoNegro,
+    onBackground = Color.White,
+    surface = FondoNegro,
+    onSurface = Color.White,
+    onSurfaceVariant = GrisTexto,
+    surfaceContainerLow = SuperficieBaja,
+    surfaceContainer = SuperficieTarjeta,
+    surfaceContainerHigh = SuperficieAlta,
+    outline = BordeDorado,
+    outlineVariant = BordeSutil,
+    error = RojoError
 )
 
 /**
  * Tema de Altiplano GO. Envuelve toda la app en MainActivity.
- * No usamos colores dinámicos (Android 12+) para que la app mantenga su identidad.
+ * El diseño de Stitch es solo oscuro: darkTheme vale true por defecto
+ * aunque el teléfono esté en modo claro. EsquemaClaro se conserva por si
+ * se necesita más adelante.
  */
 @Composable
 fun AltiplanoGoTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
         colorScheme = if (darkTheme) EsquemaOscuro else EsquemaClaro,
         typography = Typography,
+        shapes = Formas,
         content = content
     )
 }

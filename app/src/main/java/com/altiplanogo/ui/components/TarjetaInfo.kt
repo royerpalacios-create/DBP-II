@@ -26,7 +26,7 @@ fun TarjetaInfo(
     modifier: Modifier = Modifier,
     subtitulo: String? = null
 ) {
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(colors = coloresTarjeta(), modifier = modifier.fillMaxWidth()) {
         Column {
             Image(
                 painter = painterResource(imagen),

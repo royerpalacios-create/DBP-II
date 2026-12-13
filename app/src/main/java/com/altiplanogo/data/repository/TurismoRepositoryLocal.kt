@@ -2,6 +2,7 @@ package com.altiplanogo.data.repository
 
 import com.altiplanogo.data.local.DatosLocales
 import com.altiplanogo.data.model.Atractivo
+import com.altiplanogo.data.model.Categoria
 import com.altiplanogo.util.normalizar
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +21,7 @@ class TurismoRepositoryLocal : TurismoRepository {
 
     override fun obtenerPorId(id: Int) = atractivos.find { it.id == id }
 
-    override fun obtenerCategorias() = atractivos.map { it.categoria }.distinct()
+    override fun obtenerCategorias() = atractivos.map { it.categoria.etiqueta }.distinct()
 
     override fun obtenerPlatos() = DatosLocales.platos
 
@@ -28,8 +29,9 @@ class TurismoRepositoryLocal : TurismoRepository {
 
     override fun buscar(texto: String, categoria: String?): List<Atractivo> {
         val q = texto.normalizar()
+        val categoriaFiltro = categoria?.let(Categoria::desdeTexto)
         return atractivos
-            .filter { categoria == null || it.categoria == categoria }
+            .filter { categoria == null || it.categoria == categoriaFiltro }
             .filter { q.isBlank() || it.nombre.normalizar().contains(q) }
     }
 
