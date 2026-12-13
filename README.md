@@ -1,105 +1,132 @@
 # Altiplano GO
 
-Guía turística para Android de la región Puno.
-Kotlin · Jetpack Compose · Material 3 · MVVM.
+Guía turística para Android de la región **Puno, Perú**: lagos, islas, sitios arqueológicos y cultura del altiplano en el bolsillo.
 
-**Equipo:** Johan (arquitectura y navegación) · Kevin (interfaces) · Cristian (datos, búsqueda, favoritos y pruebas)
+**Versión:** 1.0.0 · **Plataforma:** Android 7.0+ (API 24) · **Lenguaje:** Kotlin · **Interfaz:** Jetpack Compose
 
-## Estado actual — v0.1 en desarrollo (Sprint 1)
+<p align="center">
+  <img src="docs/capturas/login.jpg" width="150" alt="Login">
+  <img src="docs/capturas/inicio.jpg" width="150" alt="Inicio">
+  <img src="docs/capturas/explorar.jpg" width="150" alt="Explorar">
+  <img src="docs/capturas/detalle.jpg" width="150" alt="Detalle">
+  <img src="docs/capturas/mapa.jpg" width="150" alt="Mapa">
+  <img src="docs/capturas/perfil.jpg" width="150" alt="Perfil">
+</p>
 
-| Tarea | Responsable | Estado |
-|---|---|---|
-| J-01 Proyecto base, `AltiplanoApp`, `AppContainer` | Johan | ✅ |
-| J-02 Rutas + `NavHost` con pantallas provisionales | Johan | ✅ |
-| J-03 Tema de la app (`Theme.kt`) | Johan | ⏳ viernes |
-| C-01 Modelos + interfaz `TurismoRepository` | Cristian | ⏳ viernes 12:00 |
-| K-02 Bienvenida e Inicio | Kevin | ⏳ viernes 18:00 |
+## Funciones
 
-Hoy todas las rutas muestran una `PantallaPendiente` con botones, para probar la navegación
-completa: Bienvenida → Inicio → Explorar → Detalle, Favoritos, Mapa, Gastronomía y Festividades.
+- **Inicio:** saludo, buscador, atractivo destacado, 6 categorías, carrusel de destacados y experiencias.
+- **Explorar:** los 8 atractivos de Puno con búsqueda por nombre y filtro por categoría (Lugares, Cultura, Gastronomía, Naturaleza, Aventura, Artesanía).
+- **Detalle:** foto, duración, altitud, calificación, descripción, galería, cómo llegar, recomendaciones y lugares cercanos.
+- **Mapa:** mapa de OpenStreetMap con un pin por atractivo, filtros por categoría y tarjeta del lugar. Desde el Detalle, *Ver en el mapa* abre el Mapa centrado en ese lugar.
+- **Favoritos:** se marcan con el corazón y aparecen en su pestaña y en el contador del Perfil.
+- **Gastronomía y Festividades:** platos típicos y fiestas de la región.
+- **Splash, Onboarding, Login y Perfil:** flujo de entrada con validación de correo y contraseña (solo visual, sin servidor).
+- **Acerca de:** versión y créditos de fotografías y mapa.
 
-## Requisitos
+## Instalar la app
 
-- Android Studio (versión estable más reciente), JDK 17 o superior.
-- Emulador con API 34+ o teléfono con depuración USB.
-- `minSdk 24`, `compileSdk 35`, paquete `com.altiplanogo`.
+1. Ve a **[Releases](https://github.com/royerpalacios-create/DBP-II/releases)** y descarga `app-debug.apk` de la versión **v1.0.0**.
+2. Ábrelo en un teléfono Android y acepta *Instalar apps de origen desconocido* si lo pide.
+3. El mapa necesita conexión a internet para cargar.
 
-## Cómo empezar
+## Abrir el proyecto
+
+Requisitos: Android Studio (versión estable reciente) con **JDK 21** como Gradle JVM, y un emulador o teléfono con API 24 o superior.
 
 ```bash
 git clone https://github.com/royerpalacios-create/DBP-II.git
 cd DBP-II
 git checkout develop
-git pull origin develop
-git checkout -b <tu-rama>
 ```
 
 Abre la carpeta en Android Studio, espera la sincronización de Gradle y ejecuta ▶ `app`.
+No se necesita ninguna API key: el mapa usa OpenStreetMap.
 
-| Integrante | Rama del Sprint 1 |
+## Tecnologías
+
+| Área | Tecnología |
 |---|---|
-| Johan | `feature/johan-arquitectura-navegacion` |
-| Kevin | `feature/kevin-pantallas-ui` |
-| Cristian | `feature/cristian-datos-busqueda-favoritos` |
+| Lenguaje | Kotlin 2.1 |
+| Interfaz | Jetpack Compose, Material 3 (tema oscuro y dorado basado en el diseño de Stitch) |
+| Navegación | Navigation Compose (rutas con argumentos: `detalle/{id}`, `explorar?categoria=`, `mapa?atractivoId=`) |
+| Arquitectura | MVVM: pantallas + ViewModels con `StateFlow`, repositorio e inyección manual (`AppContainer`) |
+| Mapa | osmdroid 6.1.20 (OpenStreetMap) dentro de Compose con `AndroidView` |
+| Build | Gradle 8.11 (Kotlin DSL), AGP 8.7, `compileSdk 35`, `minSdk 24` |
 
-En el Sprint 2 se abre una rama corta por tarea (nombres en el plan de trabajo, Parte IV).
+## Arquitectura
 
-## Estructura
+```
+Pantalla (Compose)  ──eventos──▶  ViewModel  ──▶  TurismoRepository  ──▶  DatosLocales
+        ▲                            │
+        └──────── StateFlow ─────────┘
+```
+
+Reglas que se revisaron en cada Pull Request:
+
+1. Las pantallas solo hablan con su ViewModel; no conocen al repositorio.
+2. Las pantallas no reciben el `navController`: reciben lambdas. Solo `AppNavigation` navega.
+3. Los ViewModels no importan Compose.
+4. Una sola fuente de verdad para los favoritos: el repositorio.
+5. Los colores salen de `MaterialTheme.colorScheme` y los textos de `strings.xml`.
 
 ```
 app/src/main/java/com/altiplanogo/
-├── AltiplanoApp.kt            Johan   Application: inicializa AppContainer
-├── MainActivity.kt            Johan   única Activity
-├── di/AppContainer.kt         Johan   elige la implementación del repositorio
+├── AltiplanoApp.kt, MainActivity.kt
+├── di/AppContainer.kt                 elige la implementación del repositorio
 ├── data/
-│   ├── model/                 Cristian  Atractivo, Plato, Festividad
-│   ├── local/                 Cristian  DatosLocales (S1) / LectorJson (S2)
-│   └── repository/            Cristian  TurismoRepository + implementaciones
+│   ├── model/                         Atractivo, Categoria, Plato, Festividad
+│   ├── local/DatosLocales.kt          los 8 atractivos, platos y festividades
+│   └── repository/                    TurismoRepository + TurismoRepositoryLocal
 ├── ui/
-│   ├── navigation/            Johan   Rutas.kt, AppNavigation.kt
-│   ├── components/            Kevin   AttractionCard, BottomNavigationBar…  (PantallaPendiente: Johan, temporal)
-│   ├── bienvenida/ home/ explorar/ detalle/ favoritos/
-│   ├── gastronomia/ festividades/ mapa/
-│   └── theme/                 Color (Cristian) · Theme (Johan) · Type (Kevin)
-└── util/                      Cristian  normalizar()
+│   ├── navigation/                    Rutas.kt, AppNavigation.kt
+│   ├── theme/                         Color, Theme, Shape, Type
+│   ├── components/                    tarjetas, botones, chips, buscador, barra inferior…
+│   ├── splash/ onboarding/ login/
+│   ├── home/ explorar/ detalle/ mapa/ favoritos/ perfil/
+│   └── gastronomia/ festividades/
+└── util/                              normalizar texto, distancia, validación
 ```
 
-Las carpetas vacías tienen un `.gitkeep`; bórralo cuando agregues el primer archivo.
+## Equipo
 
-## Reglas de arquitectura (se revisan en cada Pull Request)
+| Integrante | Responsabilidad |
+|---|---|
+| **Johan** (`royerpalacios-create`) | Arquitectura y proyecto base, navegación (Splash → Onboarding → Login → Inicio, barra de 5 pestañas), tema oscuro y dorado, pantalla Mapa, integración, revisión de PRs y versiones. |
+| **Kevin** (`RYO-ryusei`) | Interfaces: componentes, Splash, Onboarding, Login, Inicio, Explorar, Detalle, Favoritos, Perfil y *Acerca de*. |
+| **Cristian** (`Augusto-ox`) | Datos: modelos, repositorio, búsqueda y favoritos, ViewModels, contenido de los atractivos, fuentes y fotografías. |
 
-1. Las pantallas no conocen al repositorio: solo hablan con su ViewModel.
-2. Las pantallas no reciben el `navController`: reciben lambdas. Solo `AppNavigation` navega.
-3. Los ViewModels no importan nada de Compose.
-4. Una sola fuente de verdad para los favoritos: el repositorio.
-5. Solo la capa `data` sabe de dónde salen los datos.
-6. Los textos de la interfaz van en `strings.xml`.
+Diseño de interfaz: prototipo en **Google Stitch** (estilo *Premium Dark + Andean Heritage*).
+Parte del código se escribió con ayuda de IA; cada cambio fue revisado y probado por el equipo antes de integrarse.
 
-## Flujo de Git
+## Flujo de trabajo en Git
 
-- `main`: solo versiones entregables (tags `v0.1.0`, `v1.0.0`).
-- `develop`: integración. Nadie hace push directo; todo entra por Pull Request.
-- Revisión cruzada: PR de Johan → revisa Kevin · PR de Kevin → revisa Cristian · PR de Cristian → revisa Johan.
-- Título del PR con el id de la tarea: `[K-02] feat: pantallas de bienvenida e inicio`.
-- Commits: `feat:`, `fix:`, `design:`, `docs:`, `chore:`, `test:`.
+- `main`: solo versiones entregables (**v0.1.0** y **v1.0.0** en Releases).
+- `develop`: integración. Todo entra por Pull Request.
+- Una rama por tarea (`feature/…`, `fix/…`, `docs/…`) y revisión cruzada entre los tres integrantes.
+- Commits con prefijo: `feat:`, `fix:`, `design:`, `docs:`, `chore:`, `test:`.
 
-## Cómo conectar tu pantalla (Kevin)
+| Versión | Contenido |
+|---|---|
+| v0.1.0 | Primer ejecutable: bienvenida, explorar, detalle, favoritos, gastronomía y festividades. |
+| v1.0.0 | Rediseño completo con Stitch, mapa, datos y fotografías reales, login y perfil. |
 
-En `AppNavigation.kt` reemplaza solo la llamada a `PantallaPendiente` de tu ruta. Ejemplo:
+## Mejoras futuras
 
-```kotlin
-composable(Rutas.WELCOME) {
-    WelcomeScreen(onEntrar = { irAInicio(navController) })
-}
-```
+- Cuentas de usuario reales (por ejemplo, con Firebase Authentication).
+- Guardar los favoritos al cerrar la app (Room o DataStore).
+- Contenido en un archivo JSON o en un servidor, para actualizarlo sin publicar otra versión.
+- Versión en inglés.
+- Más atractivos, rutas sugeridas y modo sin conexión para el mapa.
+- Pruebas automáticas e integración continua con GitHub Actions.
 
-## Cómo conectar el repositorio (Cristian, C-01)
+## Créditos
 
-En `di/AppContainer.kt`, descomenta la propiedad `repositorio` y la línea
-`repositorio = TurismoRepositoryLocal()` cuando exista la interfaz.
+- **Mapa:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+- **Fotografías:** Wikimedia Commons, con las licencias indicadas abajo. Detalle también en [`C11_FOTOS_Y_CREDITOS.md`](C11_FOTOS_Y_CREDITOS.md).
+- **Fuentes de los datos turísticos:** [`C11_FUENTES.md`](C11_FUENTES.md) (MINCETUR, Ministerio de Cultura y UNESCO).
 
-
-## C-11 — datos y fotografías de atractivos
+### Datos y fotografías de los atractivos
 
 Las ocho fichas de atractivos incluyen descripciones, coordenadas, categoría, altitud, duración sugerida, ruta de acceso y recomendaciones. Las calificaciones son ilustrativas y no representan reseñas verificadas. Las duraciones son estimaciones editoriales. Las altitudes de Pucará y Cutimbo son aproximaciones topográficas; las demás se basan en las fuentes citadas en `DatosLocales.kt`. La longitud del punto del Lago Titicaca se ajustó a `-70.02`.
 
