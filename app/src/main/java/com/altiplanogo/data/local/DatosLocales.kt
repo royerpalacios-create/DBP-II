@@ -188,19 +188,49 @@ object DatosLocales {
             id = 1,
             nombre = "Trucha frita",
             descripcion = "Trucha criada en las aguas frías del Titicaca, frita y servida con papas, arroz y ensalada. Es el plato más pedido por los visitantes de Puno.",
-            imagen = imagenProvisional
+            imagen = R.drawable.plato_trucha_frita
         ),
         Plato(
             id = 2,
             nombre = "Pesque de quinua",
             descripcion = "Preparación cremosa de quinua cocida con leche y queso, muy tradicional en el altiplano. Se sirve caliente, a veces con mantequilla.",
-            imagen = imagenProvisional
+            imagen = R.drawable.plato_pesque_quinua
         ),
         Plato(
             id = 3,
             nombre = "Chairo",
             descripcion = "Sopa espesa de chuño, verduras y carne, típica de la cocina andina de Puno. Es un plato contundente pensado para el frío del altiplano.",
             imagen = imagenProvisional
+        ),
+        Plato(
+            id = 4,
+            nombre = "Thimpo de karachi",
+            descripcion = "Caldo de karachi, un pequeño pez nativo del lago Titicaca, cocido con papas, chuño y hierbas andinas. Es uno de los platos más antiguos de la cocina lacustre.",
+            imagen = R.drawable.plato_thimpo_karachi
+        ),
+        Plato(
+            id = 5,
+            nombre = "Chuño phuti",
+            descripcion = "Chuño (papa deshidratada por helada) remojado y cocido, mezclado con huevo y queso fresco. Acompaña carnes o se come solo en el desayuno.",
+            imagen = R.drawable.plato_chuno_phuti
+        ),
+        Plato(
+            id = 6,
+            nombre = "Cancacho",
+            descripcion = "Carne de cordero o de cerdo adobada con ají y especias, horneada lentamente. Es tradicional de Ayaviri y Lampa, en la parte norte de Puno.",
+            imagen = R.drawable.plato_cancacho
+        ),
+        Plato(
+            id = 7,
+            nombre = "Huatia",
+            descripcion = "Papas, ocas y habas cocidas bajo tierra en un horno de terrones calientes. Se prepara en el campo durante la cosecha y se comparte en familia.",
+            imagen = R.drawable.plato_huatia
+        ),
+        Plato(
+            id = 8,
+            nombre = "Kispiño",
+            descripcion = "Panecillo de harina de quinua cocido al vapor, de forma pequeña y textura firme. Se lleva como fiambre en los viajes por el altiplano.",
+            imagen = R.drawable.plato_kispino
         )
     )
 
@@ -211,7 +241,7 @@ object DatosLocales {
             fecha = "2 de febrero",
             lugar = "Puno",
             descripcion = "La fiesta más importante de Puno. Cientos de danzas y bandas desfilan en honor a la Virgen de la Candelaria. Es Patrimonio Cultural Inmaterial de la Humanidad según la UNESCO.",
-            imagen = imagenProvisional
+            imagen = R.drawable.festividad_candelaria
         ),
         Festividad(
             id = 2,
@@ -219,7 +249,7 @@ object DatosLocales {
             fecha = "Primera semana de noviembre",
             lugar = "Puno",
             descripcion = "Celebración por el aniversario de la ciudad, con desfiles, danzas y actos culturales. Se recuerda la leyenda de Manco Cápac y Mama Ocllo, surgidos del lago Titicaca.",
-            imagen = imagenProvisional
+            imagen = R.drawable.festividad_semana_puno
         ),
         Festividad(
             id = 3,
@@ -227,7 +257,7 @@ object DatosLocales {
             fecha = "Julio",
             lugar = "Cañón de Tinajani, Ayaviri",
             descripcion = "Cada julio se realiza un festival de danzas en el cañón de Tinajani, rodeado de formaciones de piedra de más de 50 metros de altura.",
-            imagen = imagenProvisional
+            imagen = R.drawable.festividad_tinajani
         )
     )
 }
