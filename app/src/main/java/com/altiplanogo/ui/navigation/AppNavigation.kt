@@ -15,6 +15,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.altiplanogo.ui.negocios.NegociosScreen
+import com.altiplanogo.ui.negocios.NegocioDetalleScreen
+import com.altiplanogo.ui.itinerarios.ItinerariosScreen
+import com.altiplanogo.ui.itinerarios.ItinerarioDetalleScreen
+import com.altiplanogo.ui.admin.AdminScreen
+import com.altiplanogo.data.model.Lugar
 import com.altiplanogo.ui.components.BottomNavigationBar
 import com.altiplanogo.ui.detalle.DetalleScreen
 import com.altiplanogo.ui.explorar.ExplorarScreen
@@ -27,6 +33,11 @@ import com.altiplanogo.ui.mapa.MapaScreen
 import com.altiplanogo.ui.onboarding.OnboardingScreen
 import com.altiplanogo.ui.perfil.PerfilScreen
 import com.altiplanogo.ui.splash.SplashScreen
+import kotlinx.coroutines.launch
+import com.altiplanogo.ui.splash.EntradaViewModel
+import com.altiplanogo.ui.splash.DestinoInicial
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.rememberCoroutineScope
 
 /** Pantallas que muestran la barra inferior (las 5 pestañas del diseño Stitch). */
 private val rutasConBarra = setOf(
@@ -43,7 +54,8 @@ private val rutasConBarra = setOf(
  * J-11 (rediseño Stitch): flujo Splash → Onboarding → Login → Inicio.
  * Ninguna de esas tres pantallas queda en la pila: "atrás" desde Inicio cierra la app.
  * Splash, Onboarding, Login y Perfil ya usan las pantallas de Kevin (K-11, K-14).
- * J-12: Mapa con Google Maps (MapaScreen).
+ * J-12: Mapa con OpenStreetMap (MapaScreen).
+ * Firebase: itinerarios, negocios y panel de administración.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -77,16 +89,32 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
 
             composable(Rutas.SPLASH) {
                 // K-11: la barra de carga dura 2 s y luego avisa con onTerminar.
-                SplashScreen(onTerminar = { irYLimpiarPila(navController, Rutas.ONBOARDING) })
+                // Con sesión (Firebase) va a Inicio; si ya vio el onboarding (DataStore), a Login.
+                val entrada: EntradaViewModel = viewModel()
+                val alcance = rememberCoroutineScope()
+                SplashScreen(onTerminar = {
+                    alcance.launch {
+                        val ruta = when (entrada.destino()) {
+                            DestinoInicial.INICIO -> Rutas.HOME
+                            DestinoInicial.LOGIN -> Rutas.LOGIN
+                            DestinoInicial.ONBOARDING -> Rutas.ONBOARDING
+                        }
+                        irYLimpiarPila(navController, ruta)
+                    }
+                })
             }
 
             composable(Rutas.ONBOARDING) {
-                // K-11: 3 páginas; "Empezar" y "Omitir" van a Login.
-                OnboardingScreen(onEmpezar = { irYLimpiarPila(navController, Rutas.LOGIN) })
+                // K-11: 3 páginas; "Empezar" y "Omitir" van a Login. Se guarda que ya lo vio.
+                val entrada: EntradaViewModel = viewModel()
+                OnboardingScreen(onEmpezar = {
+                    entrada.marcarOnboardingVisto()
+                    irYLimpiarPila(navController, Rutas.LOGIN)
+                })
             }
 
             composable(Rutas.LOGIN) {
-                // K-14: solo visual; si el formato es válido entra a Inicio.
+                // Firebase Auth: entra a Inicio solo si el servidor acepta las credenciales.
                 LoginScreen(onIngresar = { irYLimpiarPila(navController, Rutas.HOME) })
             }
 
@@ -145,6 +173,9 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 // K-14
                 PerfilScreen(
                     onFavoritos = { irASeccion(navController, Rutas.FAVORITOS) },
+                    onItinerarios = { navController.navigate(Rutas.ITINERARIOS) },
+                    onNegocios = { navController.navigate(Rutas.NEGOCIOS) },
+                    onAdmin = { navController.navigate(Rutas.ADMIN) },
                     onCerrarSesion = { irYLimpiarPila(navController, Rutas.LOGIN) }
                 )
             }
@@ -170,6 +201,51 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
 
             composable(Rutas.FESTIVIDADES) {
                 FestividadesScreen(onVolver = { navController.popBackStack() })
+            }
+
+            // ---------- Firebase: itinerarios, negocios y administración ----------
+
+            composable(Rutas.ITINERARIOS) {
+                ItinerariosScreen(
+                    onVolver = { navController.popBackStack() },
+                    onAbrir = { id -> navController.navigate(Rutas.itinerario(id)) }
+                )
+            }
+
+            composable(
+                route = Rutas.ITINERARIO_DETALLE,
+                arguments = listOf(navArgument(Rutas.ARG_ITINERARIO) { type = NavType.StringType })
+            ) { entry ->
+                val id = entry.arguments?.getString(Rutas.ARG_ITINERARIO) ?: return@composable
+                ItinerarioDetalleScreen(
+                    itinerarioId = id,
+                    onVolver = { navController.popBackStack() },
+                    onAbrirParada = { parada ->
+                        when (parada.tipo) {
+                            Lugar.TIPO_ATRACTIVO -> parada.id.toIntOrNull()?.let { navController.navigate(Rutas.detalle(it)) }
+                            Lugar.TIPO_NEGOCIO -> navController.navigate(Rutas.negocio(parada.id))
+                        }
+                    }
+                )
+            }
+
+            composable(Rutas.NEGOCIOS) {
+                NegociosScreen(
+                    onVolver = { navController.popBackStack() },
+                    onAbrir = { id -> navController.navigate(Rutas.negocio(id)) }
+                )
+            }
+
+            composable(
+                route = Rutas.NEGOCIO_DETALLE,
+                arguments = listOf(navArgument(Rutas.ARG_NEGOCIO) { type = NavType.StringType })
+            ) { entry ->
+                val id = entry.arguments?.getString(Rutas.ARG_NEGOCIO) ?: return@composable
+                NegocioDetalleScreen(negocioId = id, onVolver = { navController.popBackStack() })
+            }
+
+            composable(Rutas.ADMIN) {
+                AdminScreen(onVolver = { navController.popBackStack() })
             }
         }
     }

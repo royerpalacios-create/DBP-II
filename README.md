@@ -21,7 +21,8 @@ Guía turística para Android de la región **Puno, Perú**: lagos, islas, sitio
 - **Mapa:** mapa de OpenStreetMap con un pin por atractivo, filtros por categoría y tarjeta del lugar. Desde el Detalle, *Ver en el mapa* abre el Mapa centrado en ese lugar.
 - **Favoritos:** se marcan con el corazón y aparecen en su pestaña y en el contador del Perfil.
 - **Gastronomía y Festividades:** platos típicos y fiestas de la región.
-- **Splash, Onboarding, Login y Perfil:** flujo de entrada con validación de correo y contraseña (solo visual, sin servidor).
+- **Cuentas reales (Firebase):** registro, inicio de sesión, recuperación de contraseña y cierre de sesión. Si ya hay sesión, el Splash entra directo a Inicio.
+- **Favoritos en la nube:** se guardan en Firestore y siguen ahí al cerrar la app.
 - **Acerca de:** versión y créditos de fotografías y mapa.
 
 ## Instalar la app
@@ -40,8 +41,24 @@ cd DBP-II
 git checkout develop
 ```
 
+Antes de abrirlo, copia **`google-services.json`** (configuración de Firebase) dentro de la carpeta `app/`.
+El archivo no está en el repositorio: pídelo al equipo o descárgalo desde la consola de Firebase
+(proyecto **AltiplanoGO** → Configuración → app Android `com.altiplanogo`).
+
 Abre la carpeta en Android Studio, espera la sincronización de Gradle y ejecuta ▶ `app`.
-No se necesita ninguna API key: el mapa usa OpenStreetMap.
+El mapa usa OpenStreetMap y no necesita API key.
+
+Consulta también el [Manual de instalación y uso](docs/manual.md) y la [Portada del proyecto](docs/portada.md).
+
+## Backend: Firebase
+
+| Servicio | Uso en la app |
+|---|---|
+| Firebase Authentication | Registro, inicio y cierre de sesión, recuperación de contraseña. Las contraseñas las guarda Firebase con hash. |
+| Cloud Firestore | Base de datos documental en `southamerica-west1`: perfiles de usuario con rol y favoritos (`usuarios/{uid}/favoritos`). |
+| Reglas de seguridad | [`docs/firestore.rules`](docs/firestore.rules): el servidor verifica sesión, dueño y rol (usuario, responsable, admin). |
+
+Plan **Spark** (gratuito, sin tarjeta).
 
 ## Tecnologías
 
@@ -50,7 +67,8 @@ No se necesita ninguna API key: el mapa usa OpenStreetMap.
 | Lenguaje | Kotlin 2.1 |
 | Interfaz | Jetpack Compose, Material 3 (tema oscuro y dorado basado en el diseño de Stitch) |
 | Navegación | Navigation Compose (rutas con argumentos: `detalle/{id}`, `explorar?categoria=`, `mapa?atractivoId=`) |
-| Arquitectura | MVVM: pantallas + ViewModels con `StateFlow`, repositorio e inyección manual (`AppContainer`) |
+| Arquitectura | MVVM: pantallas + ViewModels con `StateFlow`, repositorios e inyección manual (`AppContainer`) |
+| Backend | Firebase Authentication + Cloud Firestore |
 | Mapa | osmdroid 6.1.20 (OpenStreetMap) dentro de Compose con `AndroidView` |
 | Build | Gradle 8.11 (Kotlin DSL), AGP 8.7, `compileSdk 35`, `minSdk 24` |
 
@@ -113,8 +131,8 @@ Parte del código se escribió con ayuda de IA; cada cambio fue revisado y proba
 
 ## Mejoras futuras
 
-- Cuentas de usuario reales (por ejemplo, con Firebase Authentication).
-- Guardar los favoritos al cerrar la app (Room o DataStore).
+- Itinerarios, reseñas y negocios en Firestore.
+- Catálogo de atractivos leído desde Firestore en lugar de datos locales.
 - Contenido en un archivo JSON o en un servidor, para actualizarlo sin publicar otra versión.
 - Versión en inglés.
 - Más atractivos, rutas sugeridas y modo sin conexión para el mapa.

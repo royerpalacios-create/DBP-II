@@ -1,33 +1,75 @@
 package com.altiplanogo.di
 
 import android.content.Context
+import com.altiplanogo.data.preferencias.PreferenciasRepository
+import com.altiplanogo.data.preferencias.PreferenciasRepositoryDataStore
+import com.altiplanogo.data.remote.MapeoFirestore
+import com.altiplanogo.data.remote.RecursosImagen
+import com.altiplanogo.data.repository.AdminRepository
+import com.altiplanogo.data.repository.AdminRepositoryFirebase
+import com.altiplanogo.data.repository.AuthRepository
+import com.altiplanogo.data.repository.AuthRepositoryFirebase
+import com.altiplanogo.data.repository.ItinerariosRepository
+import com.altiplanogo.data.repository.ItinerariosRepositoryFirebase
+import com.altiplanogo.data.repository.NegociosRepository
+import com.altiplanogo.data.repository.NegociosRepositoryFirebase
+import com.altiplanogo.data.repository.ResenasRepository
+import com.altiplanogo.data.repository.ResenasRepositoryFirebase
 import com.altiplanogo.data.repository.TurismoRepository
-import com.altiplanogo.data.repository.TurismoRepositoryLocal
+import com.altiplanogo.data.repository.TurismoRepositoryFirebase
+import com.altiplanogo.data.ubicacion.UbicacionRepository
+import com.altiplanogo.data.ubicacion.UbicacionRepositoryAndroid
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 /**
- * Contenedor de dependencias manual (sin Hilt, para mantenerlo simple).
+ * Contenedor de dependencias manual.
  *
- * Es el ÚNICO lugar que decide qué implementación del repositorio usa la app.
+ * Es el ÚNICO lugar que decide qué implementación usa la app.
  * Los ViewModels lo reciben así:
  *
- *     class ExplorarViewModel(
- *         private val repo: TurismoRepository = AppContainer.repositorio
+ *     class PerfilViewModel(
+ *         private val auth: AuthRepository = AppContainer.auth
  *     ) : ViewModel()
  *
- * Sprint 2 (C-07, C-08): cambiar a TurismoRepositoryApp(context).
+ * Backend: Firebase Authentication + Cloud Firestore.
  */
 object AppContainer {
 
+    lateinit var auth: AuthRepository
+        private set
     lateinit var repositorio: TurismoRepository
         private set
+    lateinit var negocios: NegociosRepository
+        private set
+    lateinit var resenas: ResenasRepository
+        private set
+    lateinit var itinerarios: ItinerariosRepository
+        private set
+    lateinit var admin: AdminRepository
+        private set
+    lateinit var ubicacion: UbicacionRepository
+        private set
+    lateinit var preferencias: PreferenciasRepository
+        private set
+
+    /** Vive mientras viva la app: mantiene escuchando los datos del usuario. */
+    private val alcanceApp = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     private var inicializado = false
 
-    @Suppress("UNUSED_PARAMETER") // se usará en el Sprint 2 con Room
     fun init(context: Context) {
         if (inicializado) return
-        repositorio = TurismoRepositoryLocal()            // Sprint 1 (C-01)
-        // repositorio = TurismoRepositoryApp(context)    // Sprint 2 (C-07, C-08)
+        val mapeo = MapeoFirestore(RecursosImagen(context.applicationContext))
+        auth = AuthRepositoryFirebase()
+        repositorio = TurismoRepositoryFirebase(auth, alcanceApp, mapeo)
+        negocios = NegociosRepositoryFirebase(mapeo)
+        resenas = ResenasRepositoryFirebase(auth, mapeo)
+        itinerarios = ItinerariosRepositoryFirebase(auth, alcanceApp, mapeo)
+        admin = AdminRepositoryFirebase(mapeo)
+        ubicacion = UbicacionRepositoryAndroid(context.applicationContext)
+        preferencias = PreferenciasRepositoryDataStore(context.applicationContext)
         inicializado = true
     }
 }

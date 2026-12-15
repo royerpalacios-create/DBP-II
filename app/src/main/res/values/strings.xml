@@ -9,6 +9,11 @@
     <string name="accion_explorar">Explorar atractivos</string>
     <string name="accion_volver">Volver</string>
     <string name="en_construccion">En construcción</string>
+    <string name="estado_error_titulo">No se pudo cargar</string>
+    <string name="estado_error_mensaje">Revisa tu conexión e inténtalo nuevamente.</string>
+    <string name="estado_error_reintentar">Reintentar</string>
+    <string name="estado_cargando">Cargando información…</string>
+    <string name="estado_sin_conexion">Sin conexión. Revisa tu internet e inténtalo nuevamente.</string>
 
     <!-- Pantallas reales (Kevin) -->
 
@@ -39,6 +44,8 @@
     <!-- J-11: rediseño Stitch -->
     <string name="nav_mapa">Mapa</string>
     <string name="nav_perfil">Perfil</string>
+    <string name="mapa_mi_ubicacion">Mi ubicación</string>
+    <string name="mapa_distancia">A %1$.1f km de ti</string>
 
     <!-- K-10 a K-14: rediseño Stitch (Kevin) -->
     <string name="splash_subtitulo">PUNO · PERÚ</string>
@@ -63,6 +70,13 @@
     <string name="login_olvido">¿Olvidaste tu contraseña?</string>
     <string name="login_boton_ingresar">Iniciar sesión</string>
     <string name="login_boton_crear">Crear cuenta</string>
+    <string name="login_error_nombre">Escribe tu nombre</string>
+    <string name="login_error_credenciales">Correo o contraseña incorrectos</string>
+    <string name="login_error_correo_en_uso">Ya existe una cuenta con ese correo</string>
+    <string name="login_error_contrasena_debil">La contraseña es muy débil</string>
+    <string name="login_error_sin_red">Sin conexión. Revisa tu internet e inténtalo de nuevo</string>
+    <string name="login_error_desconocido">No se pudo completar. Inténtalo de nuevo</string>
+    <string name="login_aviso_recuperacion">Te enviamos un correo para cambiar tu contraseña</string>
     <string name="perfil_titulo">Perfil</string>
     <plurals name="perfil_contador_favoritos">
         <item quantity="one">%1$d favorito</item>
@@ -78,6 +92,11 @@
     <string name="home_categorias">Categorías</string>
     <string name="home_destacados">Destacados</string>
     <string name="home_experiencias">Experiencias que no te puedes perder</string>
+    <string name="home_recomendaciones_titulo">Te puede gustar</string>
+    <string name="home_recomendaciones_misma_categoria">Mostramos lugares de las mismas categorías que tus favoritos, ordenados por calificación.</string>
+    <string name="home_recomendaciones_sin_favoritos">Como aún no tienes favoritos, mostramos los atractivos mejor calificados.</string>
+    <string name="home_recomendaciones_sin_coincidencias">No hay otros lugares de esas categorías; mostramos los atractivos mejor calificados.</string>
+    <string name="home_recomendaciones_vacias">Todavía no hay atractivos disponibles para recomendar.</string>
     <string name="home_sabores">🍲 Sabores del altiplano</string>
     <string name="explorar_todos">Todos</string>
     <string name="detalle_duracion">Duración</string>
@@ -93,4 +112,97 @@
     <string name="acerca_titulo">Acerca de Altiplano GO</string>
     <string name="acerca_texto">Altiplano GO v1.0\n\nFotos: Wikimedia Commons (CC BY-SA / CC BY). Créditos completos en el README.\n\nMapa: © OpenStreetMap contributors</string>
     <string name="acerca_cerrar">Cerrar</string>
+
+    <!-- Firebase: reseñas -->
+    <string name="resenas_titulo">Reseñas</string>
+    <string name="resenas_promedio">%1$s de 5 · %2$d reseñas</string>
+    <string name="resenas_vacio">Todavía no hay reseñas. ¡Sé el primero en opinar!</string>
+    <string name="resenas_tu_resena">Tu reseña</string>
+    <string name="resenas_comentario">Comentario</string>
+    <string name="resenas_publicar">Publicar reseña</string>
+    <string name="resenas_actualizar">Actualizar reseña</string>
+    <string name="resenas_eliminar">Eliminar mi reseña</string>
+    <string name="resenas_error_estrellas">Elige de 1 a 5 estrellas</string>
+    <string name="resenas_error_comentario">Escribe entre 3 y 500 caracteres</string>
+    <string name="resenas_error_servidor">No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="resenas_guardada">¡Gracias! Tu reseña se guardó.</string>
+    <string name="resenas_estrella">%1$d estrellas</string>
+
+    <!-- Firebase: itinerarios -->
+    <string name="itinerarios_titulo">Mis itinerarios</string>
+    <string name="itinerarios_vacio_titulo">Aún no tienes itinerarios</string>
+    <string name="itinerarios_vacio_mensaje">Crea uno y añade los lugares que quieres visitar.</string>
+    <string name="itinerarios_nuevo">Nuevo itinerario</string>
+    <string name="itinerarios_nombre">Nombre del itinerario</string>
+    <string name="itinerarios_fecha">Fecha (AAAA-MM-DD)</string>
+    <string name="itinerarios_error_nombre">Escribe un nombre</string>
+    <string name="itinerarios_error_fecha">Usa el formato AAAA-MM-DD, por ejemplo 2026-12-20</string>
+    <string name="itinerarios_crear">Crear</string>
+    <string name="itinerarios_guardar">Guardar</string>
+    <string name="itinerarios_cancelar">Cancelar</string>
+    <string name="itinerarios_editar">Editar nombre y fecha</string>
+    <string name="itinerarios_eliminar">Eliminar itinerario</string>
+    <string name="itinerarios_eliminar_confirmar">¿Eliminar este itinerario? No se puede deshacer.</string>
+    <string name="itinerarios_eliminar_si">Eliminar</string>
+    <string name="itinerarios_paradas">%1$d paradas</string>
+    <string name="itinerarios_sin_paradas">Sin paradas todavía. Abre un atractivo o negocio y toca "Añadir a un itinerario".</string>
+    <string name="itinerarios_subir">Subir parada</string>
+    <string name="itinerarios_bajar">Bajar parada</string>
+    <string name="itinerarios_quitar">Quitar parada</string>
+    <string name="itinerarios_agregar">Añadir a un itinerario</string>
+    <string name="itinerarios_elegir">Elige un itinerario</string>
+    <string name="itinerarios_agregado">Añadido a "%1$s"</string>
+    <string name="itinerarios_no_encontrado">Este itinerario ya no existe</string>
+    <string name="itinerarios_error">No se pudo guardar. Inténtalo de nuevo.</string>
+
+    <!-- Firebase: negocios -->
+    <string name="negocios_titulo">Negocios turísticos</string>
+    <string name="negocios_todos">Todos</string>
+    <string name="negocios_vacio_titulo">Aún no hay negocios</string>
+    <string name="negocios_vacio_mensaje">El administrador debe cargar los datos de demostración desde su panel.</string>
+    <string name="negocios_muestra">Dato de muestra</string>
+    <string name="negocios_direccion">Dirección</string>
+    <string name="negocios_horario">Horario</string>
+    <string name="negocios_telefono">Teléfono</string>
+    <string name="negocios_descripcion">Descripción</string>
+    <string name="negocios_editar">Editar datos del negocio</string>
+    <string name="negocios_no_encontrado">Este negocio ya no existe</string>
+    <string name="negocios_guardado">Cambios guardados</string>
+    <string name="negocios_error">No se pudo guardar. Solo el responsable o el administrador pueden editarlo.</string>
+
+    <!-- Firebase: administración -->
+    <string name="admin_titulo">Administración</string>
+    <string name="admin_datos_titulo">Datos de demostración</string>
+    <string name="admin_datos_texto">Sube a Firestore los atractivos, platos, festividades y negocios de muestra. Se puede repetir sin duplicar.</string>
+    <string name="admin_datos_boton">Cargar datos de demostración</string>
+    <string name="admin_datos_ok">Listo: %1$d documentos guardados en Firestore</string>
+    <string name="admin_error">No se pudo completar. ¿Tu cuenta tiene rol admin?</string>
+    <string name="admin_usuarios_titulo">Usuarios y roles</string>
+    <string name="admin_asignar_negocio">Asignar negocio</string>
+    <string name="admin_asignado">Negocio asignado</string>
+    <string name="admin_resenas_titulo">Moderar reseñas</string>
+    <string name="admin_resenas_vacio">No hay reseñas.</string>
+    <string name="admin_eliminar_resena">Eliminar reseña</string>
+    <string name="rol_usuario">Usuario</string>
+    <string name="rol_responsable">Responsable</string>
+    <string name="rol_admin">Admin</string>
+
+    <!-- Firebase: perfil -->
+    <string name="perfil_menu_itinerarios">Mis itinerarios</string>
+    <string name="perfil_menu_negocios">Negocios turísticos</string>
+    <string name="perfil_menu_admin">Administración</string>
+    <string name="perfil_rol">Rol: %1$s</string>
+
+    <!-- GPS -->
+    <string name="ubicacion_mi_ubicacion">Mi ubicación</string>
+    <string name="ubicacion_aqui">Estás aquí</string>
+    <string name="ubicacion_permiso_titulo">¿Usar tu ubicación?</string>
+    <string name="ubicacion_permiso_texto">Altiplano GO usa tu ubicación solo para mostrarte en el mapa y calcular la distancia a cada lugar. No la guardamos ni la enviamos a ningún servidor.</string>
+    <string name="ubicacion_permitir">Permitir</string>
+    <string name="ubicacion_ahora_no">Ahora no</string>
+    <string name="ubicacion_denegada">Sin permiso de ubicación. Puedes seguir usando el mapa y la lista normalmente.</string>
+    <string name="ubicacion_sin_senal">No se pudo obtener tu ubicación. Activa el GPS e inténtalo de nuevo.</string>
+    <string name="ubicacion_distancia">A %1$s km de ti</string>
+    <string name="ubicacion_buscando">Buscando tu ubicación…</string>
+    <string name="ubicacion_cerrar">Cerrar aviso</string>
 </resources>

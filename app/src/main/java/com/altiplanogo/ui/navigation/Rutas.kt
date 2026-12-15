@@ -22,6 +22,15 @@ object Rutas {
     const val GASTRONOMIA = "gastronomia"
     const val FESTIVIDADES = "festividades"
 
+    // Firebase
+    const val ITINERARIOS = "itinerarios"
+    const val ITINERARIO_DETALLE = "itinerario/{itinerarioId}"
+    const val NEGOCIOS = "negocios"
+    const val NEGOCIO_DETALLE = "negocio/{negocioId}"
+    const val ADMIN = "admin"
+    const val ARG_ITINERARIO = "itinerarioId"
+    const val ARG_NEGOCIO = "negocioId"
+
     const val ARG_ID = "id"
     const val ARG_CATEGORIA = "categoria"
 
@@ -33,6 +42,8 @@ object Rutas {
     const val EXPLORAR_RUTA = "explorar?categoria={categoria}"
 
     fun detalle(id: Int) = "detalle/$id"
+    fun itinerario(id: String) = "itinerario/${Uri.encode(id)}"
+    fun negocio(id: String) = "negocio/${Uri.encode(id)}"
     fun mapa(atractivoId: Int) = "mapa?atractivoId=$atractivoId"
     fun explorar(categoria: String) = "explorar?categoria=${Uri.encode(categoria)}"
 }
