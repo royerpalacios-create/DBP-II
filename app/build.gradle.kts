@@ -62,6 +62,10 @@ dependencies {
     implementation(libs.firebase.firestore)
     implementation(libs.kotlinx.coroutines.play.services) // .await() en las tareas de Firebase
 
+    // GPS (ubicación actual con permiso) y preferencias locales ligeras
+    implementation(libs.play.services.location)
+    implementation(libs.androidx.datastore.preferences)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

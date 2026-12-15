@@ -15,7 +15,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.altiplanogo.di.AppContainer
 import com.altiplanogo.ui.negocios.NegociosScreen
 import com.altiplanogo.ui.negocios.NegocioDetalleScreen
 import com.altiplanogo.ui.itinerarios.ItinerariosScreen
@@ -34,6 +33,11 @@ import com.altiplanogo.ui.mapa.MapaScreen
 import com.altiplanogo.ui.onboarding.OnboardingScreen
 import com.altiplanogo.ui.perfil.PerfilScreen
 import com.altiplanogo.ui.splash.SplashScreen
+import kotlinx.coroutines.launch
+import com.altiplanogo.ui.splash.EntradaViewModel
+import com.altiplanogo.ui.splash.DestinoInicial
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.rememberCoroutineScope
 
 /** Pantallas que muestran la barra inferior (las 5 pestañas del diseño Stitch). */
 private val rutasConBarra = setOf(
@@ -85,16 +89,28 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
 
             composable(Rutas.SPLASH) {
                 // K-11: la barra de carga dura 2 s y luego avisa con onTerminar.
-                // Firebase: si ya hay sesión guardada, entra directo a Inicio.
+                // Con sesión (Firebase) va a Inicio; si ya vio el onboarding (DataStore), a Login.
+                val entrada: EntradaViewModel = viewModel()
+                val alcance = rememberCoroutineScope()
                 SplashScreen(onTerminar = {
-                    val destino = if (AppContainer.auth.haySesion) Rutas.HOME else Rutas.ONBOARDING
-                    irYLimpiarPila(navController, destino)
+                    alcance.launch {
+                        val ruta = when (entrada.destino()) {
+                            DestinoInicial.INICIO -> Rutas.HOME
+                            DestinoInicial.LOGIN -> Rutas.LOGIN
+                            DestinoInicial.ONBOARDING -> Rutas.ONBOARDING
+                        }
+                        irYLimpiarPila(navController, ruta)
+                    }
                 })
             }
 
             composable(Rutas.ONBOARDING) {
-                // K-11: 3 páginas; "Empezar" y "Omitir" van a Login.
-                OnboardingScreen(onEmpezar = { irYLimpiarPila(navController, Rutas.LOGIN) })
+                // K-11: 3 páginas; "Empezar" y "Omitir" van a Login. Se guarda que ya lo vio.
+                val entrada: EntradaViewModel = viewModel()
+                OnboardingScreen(onEmpezar = {
+                    entrada.marcarOnboardingVisto()
+                    irYLimpiarPila(navController, Rutas.LOGIN)
+                })
             }
 
             composable(Rutas.LOGIN) {

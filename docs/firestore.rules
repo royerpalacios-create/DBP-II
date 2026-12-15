@@ -66,6 +66,7 @@ service cloud.firestore {
         && request.resource.data.calificacion is int
         && request.resource.data.calificacion >= 1
         && request.resource.data.calificacion <= 5
+        && request.resource.data.comentario.size() >= 3
         && request.resource.data.comentario.size() <= 500;
       allow update: if logueado()
         && resource.data.uid == request.auth.uid
@@ -73,6 +74,7 @@ service cloud.firestore {
         && request.resource.data.calificacion is int
         && request.resource.data.calificacion >= 1
         && request.resource.data.calificacion <= 5
+        && request.resource.data.comentario.size() >= 3
         && request.resource.data.comentario.size() <= 500;
       allow delete: if (logueado() && resource.data.uid == request.auth.uid) || esAdmin();
     }

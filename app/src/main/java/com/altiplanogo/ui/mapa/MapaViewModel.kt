@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.altiplanogo.data.model.Atractivo
 import com.altiplanogo.data.repository.TurismoRepository
+import com.altiplanogo.data.ubicacion.Ubicacion
+import com.altiplanogo.data.ubicacion.UbicacionRepository
 import com.altiplanogo.di.AppContainer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -11,6 +13,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** Avisos del GPS que la pantalla muestra en una franja. */
+enum class AvisoUbicacion { PERMISO_DENEGADO, SIN_SENAL }
+
+/** Estado del GPS en el mapa. La ubicación solo vive aquí, en memoria (RNF-05). */
+data class EstadoUbicacion(
+    val ubicacion: Ubicacion? = null,
+    val buscando: Boolean = false,
+    val aviso: AvisoUbicacion? = null
+)
 
 /**
  * J-12: estado de la pantalla Mapa.
@@ -19,7 +33,8 @@ import kotlinx.coroutines.flow.stateIn
  * - seleccionado: el pin tocado; su TarjetaMapa aparece abajo.
  */
 class MapaViewModel(
-    private val repo: TurismoRepository = AppContainer.repositorio
+    private val repo: TurismoRepository = AppContainer.repositorio,
+    private val gps: UbicacionRepository = AppContainer.ubicacion
 ) : ViewModel() {
 
     private val _categoria = MutableStateFlow<String?>(null)
@@ -43,4 +58,33 @@ class MapaViewModel(
     fun onSeleccionar(id: Int?) {
         _seleccionadoId.value = id
     }
+
+    // ---------- GPS ----------
+
+    private val _gps = MutableStateFlow(EstadoUbicacion())
+    val estadoUbicacion: StateFlow<EstadoUbicacion> = _gps.asStateFlow()
+
+    fun tienePermiso(): Boolean = gps.tienePermiso()
+
+    /** Resultado del diálogo de permisos de Android. */
+    fun onPermiso(concedido: Boolean) {
+        if (concedido) buscarUbicacion()
+        else _gps.update { it.copy(aviso = AvisoUbicacion.PERMISO_DENEGADO, buscando = false) }
+    }
+
+    fun buscarUbicacion() {
+        viewModelScope.launch {
+            _gps.update { it.copy(buscando = true, aviso = null) }
+            val actual = gps.ubicacionActual()
+            _gps.update {
+                it.copy(
+                    ubicacion = actual ?: it.ubicacion,
+                    buscando = false,
+                    aviso = if (actual == null) AvisoUbicacion.SIN_SENAL else null
+                )
+            }
+        }
+    }
+
+    fun cerrarAviso() = _gps.update { it.copy(aviso = null) }
 }

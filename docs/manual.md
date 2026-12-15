@@ -32,7 +32,7 @@
 
 - **Inicio / Explorar:** buscar atractivos y filtrar por categoría.
 - **Detalle:** consultar descripción, galería, altitud, duración, recomendaciones y mapa. El botón de corazón guarda el atractivo en favoritos.
-- **Mapa:** al abrirlo, la aplicación solicita ubicación únicamente en esa pantalla. Si se acepta, muestra la ubicación disponible y la distancia al atractivo seleccionado. Si se rechaza, los pines y filtros siguen funcionando.
+- **Mapa:** el botón 📍 *Mi ubicación* explica para qué se usa la ubicación y luego pide el permiso. Si se acepta, muestra el pin "Estás aquí" y la distancia al atractivo seleccionado. Si se rechaza o no hay señal, aparece un aviso y los pines, filtros y la lista siguen funcionando. La ubicación no se guarda.
 - **Itinerarios:** desde un atractivo o negocio seleccionar **Añadir a un itinerario**. Se puede crear un itinerario con nombre y fecha, añadir paradas, reordenarlas, quitarlas, editar los datos o eliminar el itinerario.
 - **Reseñas:** en el detalle elegir de 1 a 5 estrellas y escribir entre 3 y 500 caracteres. Cada usuario tiene una reseña por lugar y puede editarla o eliminarla.
 - **Negocios turísticos:** consultar restaurantes, hospedajes, transportes y servicios. Un responsable puede editar los datos operativos de su negocio.
