@@ -46,11 +46,11 @@ private data class PaginaOnboarding(
     @StringRes val texto: Int
 )
 
-// Cuando tengas las fotos reales (foto_onboarding_1.webp...), cambia aquí R.drawable.placeholder_atractivo.
+// Fotos de Wikimedia Commons que ya usa la app (créditos en C11_FOTOS_Y_CREDITOS.md).
 private val paginas = listOf(
-    PaginaOnboarding(R.drawable.placeholder_atractivo, R.string.onb_titulo_1, R.string.onb_texto_1),
-    PaginaOnboarding(R.drawable.placeholder_atractivo, R.string.onb_titulo_2, R.string.onb_texto_2),
-    PaginaOnboarding(R.drawable.placeholder_atractivo, R.string.onb_titulo_3, R.string.onb_texto_3)
+    PaginaOnboarding(R.drawable.foto_lago_titicaca_2, R.string.onb_titulo_1, R.string.onb_texto_1),
+    PaginaOnboarding(R.drawable.foto_taquile_2, R.string.onb_titulo_2, R.string.onb_texto_2),
+    PaginaOnboarding(R.drawable.foto_sillustani_1, R.string.onb_titulo_3, R.string.onb_texto_3)
 )
 
 /** Pantalla 02 de Stitch: 3 pasos que se deslizan, con puntos y botón Continuar / Empezar. */
