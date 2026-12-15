@@ -1,5 +1,6 @@
 package com.altiplanogo.data.remote
 
+import com.altiplanogo.data.local.DatosLocales
 import com.altiplanogo.data.model.Atractivo
 import com.altiplanogo.data.model.Categoria
 import com.altiplanogo.data.model.Festividad
@@ -79,13 +80,18 @@ class MapeoFirestore(private val imagenes: RecursosImagen) {
     )
 
     fun festividad(doc: DocumentSnapshot): Festividad? {
+        val id = doc.numero("id")?.toInt() ?: return null
         return Festividad(
-            id = doc.numero("id")?.toInt() ?: return null,
+            id = id,
             nombre = doc.getString("nombre") ?: return null,
             fecha = doc.getString("fecha").orEmpty(),
             lugar = doc.getString("lugar").orEmpty(),
             descripcion = doc.getString("descripcion").orEmpty(),
-            imagen = imagenes.id(doc.getString("imagen"))
+            // Si el documento no trae foto (o el nombre no existe en la app), se usa la foto local
+            // de la misma festividad en vez del paisaje provisional.
+            imagen = imagenes.idONull(doc.getString("imagen"))
+                ?: DatosLocales.festividades.firstOrNull { it.id == id }?.imagen
+                ?: imagenes.id(null)
         )
     }
 
