@@ -32,6 +32,26 @@ object NegociosMuestra {
             latitud = -15.8395, longitud = -70.0245
         ),
         Negocio(
+            id = "muestra-picanteria-totorita",
+            nombre = "Picantería La Totorita",
+            tipo = TipoNegocio.RESTAURANTE,
+            descripcion = "Picantes, chairo y thimpo de karachi al estilo de casa. Dato de muestra.",
+            direccion = "Jr. Puno, Cercado de Puno",
+            horario = "Lun–Dom 10:00–17:00",
+            telefono = "951 000 007",
+            latitud = -15.8420, longitud = -70.0290
+        ),
+        Negocio(
+            id = "muestra-restaurante-quinua",
+            nombre = "Restaurante Quinua Real",
+            tipo = TipoNegocio.RESTAURANTE,
+            descripcion = "Platos con quinua y trucha del lago, con opciones vegetarianas. Dato de muestra.",
+            direccion = "Av. Titicaca, Puno",
+            horario = "Lun–Sáb 12:00–22:00",
+            telefono = "951 000 008",
+            latitud = -15.8375, longitud = -70.0215
+        ),
+        Negocio(
             id = "muestra-hospedaje-totora",
             nombre = "Hospedaje Casa Totora",
             tipo = TipoNegocio.HOSPEDAJE,

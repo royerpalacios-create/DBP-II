@@ -17,6 +17,8 @@ import com.altiplanogo.data.repository.ResenasRepository
 import com.altiplanogo.data.repository.ResenasRepositoryFirebase
 import com.altiplanogo.data.repository.TurismoRepository
 import com.altiplanogo.data.repository.TurismoRepositoryFirebase
+import com.altiplanogo.data.rutas.RutasRepository
+import com.altiplanogo.data.rutas.RutasRepositoryOsrm
 import com.altiplanogo.data.ubicacion.UbicacionRepository
 import com.altiplanogo.data.ubicacion.UbicacionRepositoryAndroid
 import kotlinx.coroutines.CoroutineScope
@@ -53,6 +55,8 @@ object AppContainer {
         private set
     lateinit var preferencias: PreferenciasRepository
         private set
+    lateinit var rutas: RutasRepository
+        private set
 
     /** Vive mientras viva la app: mantiene escuchando los datos del usuario. */
     private val alcanceApp = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -70,6 +74,7 @@ object AppContainer {
         admin = AdminRepositoryFirebase(mapeo)
         ubicacion = UbicacionRepositoryAndroid(context.applicationContext)
         preferencias = PreferenciasRepositoryDataStore(context.applicationContext)
+        rutas = RutasRepositoryOsrm()
         inicializado = true
     }
 }

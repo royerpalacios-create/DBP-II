@@ -4,6 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.altiplanogo.data.model.Atractivo
 import com.altiplanogo.data.repository.TurismoRepository
+import com.altiplanogo.data.rutas.ErrorRuta
+import com.altiplanogo.data.rutas.Punto
+import com.altiplanogo.data.rutas.Ruta
+import com.altiplanogo.data.rutas.RutaException
+import com.altiplanogo.data.rutas.RutasRepository
 import com.altiplanogo.data.ubicacion.Ubicacion
 import com.altiplanogo.data.ubicacion.UbicacionRepository
 import com.altiplanogo.di.AppContainer
@@ -26,6 +31,13 @@ data class EstadoUbicacion(
     val aviso: AvisoUbicacion? = null
 )
 
+/** Ruta "Cómo llegar" desde tu ubicación hasta el atractivo elegido. */
+data class EstadoRuta(
+    val cargando: Boolean = false,
+    val ruta: Ruta? = null,
+    val error: ErrorRuta? = null
+)
+
 /**
  * J-12: estado de la pantalla Mapa.
  * - categoria: chip elegido (null = Todos).
@@ -34,7 +46,8 @@ data class EstadoUbicacion(
  */
 class MapaViewModel(
     private val repo: TurismoRepository = AppContainer.repositorio,
-    private val gps: UbicacionRepository = AppContainer.ubicacion
+    private val gps: UbicacionRepository = AppContainer.ubicacion,
+    private val rutas: RutasRepository = AppContainer.rutas
 ) : ViewModel() {
 
     private val _categoria = MutableStateFlow<String?>(null)
@@ -56,6 +69,7 @@ class MapaViewModel(
     }
 
     fun onSeleccionar(id: Int?) {
+        if (id != _seleccionadoId.value) limpiarRuta()
         _seleccionadoId.value = id
     }
 
@@ -68,8 +82,12 @@ class MapaViewModel(
 
     /** Resultado del diálogo de permisos de Android. */
     fun onPermiso(concedido: Boolean) {
-        if (concedido) buscarUbicacion()
-        else _gps.update { it.copy(aviso = AvisoUbicacion.PERMISO_DENEGADO, buscando = false) }
+        if (concedido) {
+            buscarUbicacion()
+        } else {
+            destinoPendiente = null
+            _gps.update { it.copy(aviso = AvisoUbicacion.PERMISO_DENEGADO, buscando = false) }
+        }
     }
 
     fun buscarUbicacion() {
@@ -83,8 +101,48 @@ class MapaViewModel(
                     aviso = if (actual == null) AvisoUbicacion.SIN_SENAL else null
                 )
             }
+            // Si el usuario tocó "Cómo llegar" sin ubicación, la ruta se calcula ahora.
+            val pendiente = destinoPendiente
+            destinoPendiente = null
+            if (actual != null && pendiente != null) calcularRuta(pendiente)
         }
     }
+
+    // ---------- Cómo llegar (OSRM) ----------
+
+    private val _ruta = MutableStateFlow(EstadoRuta())
+    val estadoRuta: StateFlow<EstadoRuta> = _ruta.asStateFlow()
+
+    /** Destino que espera a que llegue la ubicación. */
+    private var destinoPendiente: Atractivo? = null
+
+    /** Devuelve false si primero hay que pedir el permiso de ubicación. */
+    fun comoLlegar(destino: Atractivo): Boolean {
+        if (_gps.value.ubicacion != null) {
+            calcularRuta(destino)
+            return true
+        }
+        destinoPendiente = destino
+        if (!gps.tienePermiso()) return false
+        buscarUbicacion()
+        return true
+    }
+
+    private fun calcularRuta(destino: Atractivo) {
+        val yo = _gps.value.ubicacion ?: return
+        viewModelScope.launch {
+            _ruta.value = EstadoRuta(cargando = true)
+            _ruta.value = rutas.comoLlegar(
+                Punto(yo.latitud, yo.longitud),
+                Punto(destino.latitud, destino.longitud)
+            ).fold(
+                onSuccess = { EstadoRuta(ruta = it) },
+                onFailure = { EstadoRuta(error = (it as? RutaException)?.tipo ?: ErrorRuta.SIN_CONEXION) }
+            )
+        }
+    }
+
+    fun limpiarRuta() { _ruta.value = EstadoRuta() }
 
     fun cerrarAviso() = _gps.update { it.copy(aviso = null) }
 }

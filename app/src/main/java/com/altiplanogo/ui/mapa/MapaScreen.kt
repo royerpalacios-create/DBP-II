@@ -2,6 +2,15 @@ package com.altiplanogo.ui.mapa
 
 import android.content.Context
 import android.Manifest
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.rounded.Place
+import com.altiplanogo.data.rutas.ErrorRuta
+import com.altiplanogo.data.rutas.Punto
+import com.altiplanogo.util.kmTexto
+import com.altiplanogo.util.tiempoTexto
+import org.osmdroid.util.BoundingBox
+import org.osmdroid.views.overlay.Polyline
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -93,6 +102,7 @@ fun MapaScreen(
     val atractivos by viewModel.atractivos.collectAsStateWithLifecycle()
     val seleccionado by viewModel.seleccionado.collectAsStateWithLifecycle()
     val gps by viewModel.estadoUbicacion.collectAsStateWithLifecycle()
+    val estadoRuta by viewModel.estadoRuta.collectAsStateWithLifecycle()
     var explicarPermiso by rememberSaveable { mutableStateOf(false) }
 
     // Diálogo de permisos de Android. Si lo niega, el mapa y la lista siguen funcionando.
@@ -114,7 +124,9 @@ fun MapaScreen(
             onMapaTocado = { viewModel.onSeleccionar(null) },
             ubicacion = gps.ubicacion,
             colorUsuario = MaterialTheme.colorScheme.tertiary.toArgb(),
-            textoUsuario = stringResource(R.string.ubicacion_aqui)
+            textoUsuario = stringResource(R.string.ubicacion_aqui),
+            trazo = estadoRuta.ruta?.trazo.orEmpty(),
+            colorRuta = MaterialTheme.colorScheme.primary.toArgb()
         )
 
         Column(
@@ -184,6 +196,12 @@ fun MapaScreen(
                         }
                         Spacer(Modifier.height(8.dp))
                     }
+                    // Cómo llegar: ruta por carretera con OSRM
+                    BotonComoLlegar(
+                        estado = estadoRuta,
+                        onClick = { if (!viewModel.comoLlegar(atractivo)) explicarPermiso = true }
+                    )
+                    Spacer(Modifier.height(8.dp))
                     TarjetaMapa(
                         atractivo = atractivo,
                         onVerDetalle = { onAbrirDetalle(atractivo.id) }
@@ -218,6 +236,43 @@ fun MapaScreen(
     }
 }
 
+/** Botón "Cómo llegar" con el resumen de la ruta (km y minutos) o el motivo si no hay ruta. */
+@Composable
+private fun BotonComoLlegar(estado: EstadoRuta, onClick: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = FormaPildora) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 4.dp)
+        ) {
+            TextButton(onClick = onClick, enabled = !estado.cargando) {
+                if (estado.cargando) {
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                } else {
+                    Icon(Icons.Rounded.Place, contentDescription = null, modifier = Modifier.size(18.dp))
+                }
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.ruta_como_llegar))
+            }
+            val ruta = estado.ruta
+            val texto = when {
+                ruta != null -> stringResource(R.string.ruta_resumen, kmTexto(ruta.distanciaKm), tiempoTexto(ruta.duracionMin))
+                estado.error == ErrorRuta.SIN_CARRETERA -> stringResource(R.string.ruta_sin_carretera)
+                estado.error != null -> stringResource(R.string.ruta_sin_conexion)
+                else -> null
+            }
+            if (texto != null) {
+                Text(
+                    texto,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier
+                        .padding(end = 12.dp)
+                        .widthIn(max = 200.dp)
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun AvisoGps(texto: String, onCerrar: () -> Unit) {
     Surface(
@@ -249,7 +304,9 @@ private fun MapaOsm(
     onMapaTocado: () -> Unit,
     ubicacion: Ubicacion?,
     colorUsuario: Int,
-    textoUsuario: String
+    textoUsuario: String,
+    trazo: List<Punto>,
+    colorRuta: Int
 ) {
     val context = LocalContext.current
     val mapa = remember { crearMapa(context, onMapaTocado) }
@@ -283,12 +340,27 @@ private fun MapaOsm(
         ubicacion?.let { mapa.controller.animateTo(GeoPoint(it.latitud, it.longitud), ZOOM_DETALLE, 800L) }
     }
 
+    // Con una ruta nueva, el mapa se ajusta para mostrarla completa.
+    LaunchedEffect(trazo) {
+        if (trazo.size >= 2) {
+            val caja = BoundingBox.fromGeoPoints(trazo.map { GeoPoint(it.latitud, it.longitud) })
+            mapa.post { mapa.zoomToBoundingBox(caja.increaseByScale(1.3f), true) }
+        }
+    }
+
     AndroidView(
         factory = { mapa },
         modifier = Modifier.fillMaxSize(),
         update = { vista ->
-            // Quita los pines anteriores y dibuja los del filtro actual.
-            vista.overlays.removeAll { it is Marker }
+            // Quita la ruta y los pines anteriores, y dibuja los actuales.
+            vista.overlays.removeAll { it is Marker || it is Polyline }
+            if (trazo.size >= 2) {
+                vista.overlays.add(Polyline(vista).apply {
+                    setPoints(trazo.map { GeoPoint(it.latitud, it.longitud) })
+                    outlinePaint.color = colorRuta
+                    outlinePaint.strokeWidth = 12f
+                })
+            }
             atractivos.forEach { atractivo ->
                 vista.overlays.add(crearPin(vista, atractivo, colorPin, onPinTocado))
             }

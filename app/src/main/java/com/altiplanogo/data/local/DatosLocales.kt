@@ -201,6 +201,36 @@ object DatosLocales {
             nombre = "Chairo",
             descripcion = "Sopa espesa de chuño, verduras y carne, típica de la cocina andina de Puno. Es un plato contundente pensado para el frío del altiplano.",
             imagen = imagenProvisional
+        ),
+        Plato(
+            id = 4,
+            nombre = "Thimpo de karachi",
+            descripcion = "Caldo de karachi, un pequeño pez nativo del lago Titicaca, cocido con papas, chuño y hierbas andinas. Es uno de los platos más antiguos de la cocina lacustre.",
+            imagen = imagenProvisional
+        ),
+        Plato(
+            id = 5,
+            nombre = "Chuño phuti",
+            descripcion = "Chuño (papa deshidratada por helada) remojado y cocido, mezclado con huevo y queso fresco. Acompaña carnes o se come solo en el desayuno.",
+            imagen = imagenProvisional
+        ),
+        Plato(
+            id = 6,
+            nombre = "Cancacho",
+            descripcion = "Carne de cordero o de cerdo adobada con ají y especias, horneada lentamente. Es tradicional de Ayaviri y Lampa, en la parte norte de Puno.",
+            imagen = imagenProvisional
+        ),
+        Plato(
+            id = 7,
+            nombre = "Huatia",
+            descripcion = "Papas, ocas y habas cocidas bajo tierra en un horno de terrones calientes. Se prepara en el campo durante la cosecha y se comparte en familia.",
+            imagen = imagenProvisional
+        ),
+        Plato(
+            id = 8,
+            nombre = "Kispiño",
+            descripcion = "Panecillo de harina de quinua cocido al vapor, de forma pequeña y textura firme. Se lleva como fiambre en los viajes por el altiplano.",
+            imagen = imagenProvisional
         )
     )
 
