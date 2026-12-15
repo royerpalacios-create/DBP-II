@@ -9,6 +9,11 @@
     <string name="accion_explorar">Explorar atractivos</string>
     <string name="accion_volver">Volver</string>
     <string name="en_construccion">En construcción</string>
+    <string name="estado_error_titulo">No se pudo cargar</string>
+    <string name="estado_error_mensaje">Revisa tu conexión e inténtalo nuevamente.</string>
+    <string name="estado_error_reintentar">Reintentar</string>
+    <string name="estado_cargando">Cargando información…</string>
+    <string name="estado_sin_conexion">Sin conexión. Revisa tu internet e inténtalo nuevamente.</string>
 
     <!-- Pantallas reales (Kevin) -->
 
@@ -39,6 +44,8 @@
     <!-- J-11: rediseño Stitch -->
     <string name="nav_mapa">Mapa</string>
     <string name="nav_perfil">Perfil</string>
+    <string name="mapa_mi_ubicacion">Mi ubicación</string>
+    <string name="mapa_distancia">A %1$.1f km de ti</string>
 
     <!-- K-10 a K-14: rediseño Stitch (Kevin) -->
     <string name="splash_subtitulo">PUNO · PERÚ</string>

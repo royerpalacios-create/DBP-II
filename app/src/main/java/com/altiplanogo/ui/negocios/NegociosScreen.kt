@@ -18,7 +18,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,9 +33,12 @@ import com.altiplanogo.data.model.Negocio
 import com.altiplanogo.data.model.TipoNegocio
 import com.altiplanogo.ui.components.ChipFiltro
 import com.altiplanogo.ui.components.EncabezadoPantalla
+import com.altiplanogo.ui.components.EstadoCarga
+import com.altiplanogo.ui.components.EstadoError
 import com.altiplanogo.ui.components.EstadoVacio
 import com.altiplanogo.ui.components.FormaPildora
 import com.altiplanogo.ui.components.coloresTarjeta
+import com.altiplanogo.util.hayConexion
 
 /** Restaurantes, hospedajes, transporte y servicios (módulo 3). */
 @Composable
@@ -42,6 +50,10 @@ fun NegociosScreen(
 ) {
     val negocios by viewModel.negocios.collectAsStateWithLifecycle()
     val tipo by viewModel.tipo.collectAsStateWithLifecycle()
+    val contexto = LocalContext.current
+    var cargando by remember { mutableStateOf(true) }
+    var sinConexion by remember { mutableStateOf(!hayConexion(contexto)) }
+    LaunchedEffect(negocios) { cargando = false }
 
     Column(modifier = modifier.fillMaxSize().safeDrawingPadding()) {
         EncabezadoPantalla(titulo = stringResource(R.string.negocios_titulo), onVolver = onVolver)
@@ -56,7 +68,15 @@ fun NegociosScreen(
                 ChipFiltro(t.etiqueta, tipo == t, onClick = { viewModel.onTipo(t) })
             }
         }
-        if (negocios.isEmpty()) {
+        if (sinConexion) {
+            EstadoError(
+                onReintentar = { sinConexion = !hayConexion(contexto) },
+                mensaje = stringResource(R.string.estado_sin_conexion)
+            )
+        }
+        if (cargando) {
+            EstadoCarga()
+        } else if (negocios.isEmpty()) {
             EstadoVacio(
                 titulo = stringResource(R.string.negocios_vacio_titulo),
                 mensaje = stringResource(R.string.negocios_vacio_mensaje),

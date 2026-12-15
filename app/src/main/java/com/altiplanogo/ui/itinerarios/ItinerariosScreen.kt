@@ -20,7 +20,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -31,6 +35,8 @@ import com.altiplanogo.R
 import com.altiplanogo.data.model.Itinerario
 import com.altiplanogo.ui.components.BotonDorado
 import com.altiplanogo.ui.components.EncabezadoPantalla
+import com.altiplanogo.ui.components.EstadoCarga
+import com.altiplanogo.ui.components.EstadoError
 import com.altiplanogo.ui.components.EstadoVacio
 import com.altiplanogo.ui.components.coloresTarjeta
 
@@ -44,6 +50,9 @@ fun ItinerariosScreen(
 ) {
     val itinerarios by viewModel.itinerarios.collectAsStateWithLifecycle()
     val formulario by viewModel.formulario.collectAsStateWithLifecycle()
+    val error by viewModel.error.collectAsStateWithLifecycle()
+    var cargando by remember { mutableStateOf(true) }
+    LaunchedEffect(itinerarios) { cargando = false }
 
     Column(modifier = modifier.fillMaxSize().safeDrawingPadding()) {
         EncabezadoPantalla(titulo = stringResource(R.string.itinerarios_titulo), onVolver = onVolver)
@@ -55,7 +64,11 @@ fun ItinerariosScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         )
-        if (itinerarios.isEmpty()) {
+        if (cargando) {
+            EstadoCarga()
+        } else if (error && itinerarios.isEmpty()) {
+            EstadoError(onReintentar = viewModel::limpiarError)
+        } else if (itinerarios.isEmpty()) {
             EstadoVacio(
                 titulo = stringResource(R.string.itinerarios_vacio_titulo),
                 mensaje = stringResource(R.string.itinerarios_vacio_mensaje),

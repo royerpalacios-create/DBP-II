@@ -44,6 +44,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.altiplanogo.R
 import com.altiplanogo.data.model.Parada
 import com.altiplanogo.ui.components.EncabezadoPantalla
+import com.altiplanogo.ui.components.EstadoError
 import com.altiplanogo.ui.components.EstadoVacio
 import com.altiplanogo.ui.components.coloresTarjeta
 
@@ -59,12 +60,15 @@ fun ItinerarioDetalleScreen(
     LaunchedEffect(itinerarioId) { viewModel.cargar(itinerarioId) }
     val itinerario by viewModel.itinerario.collectAsStateWithLifecycle()
     val formulario by viewModel.formulario.collectAsStateWithLifecycle()
+    val error by viewModel.error.collectAsStateWithLifecycle()
     var confirmarBorrado by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxSize().safeDrawingPadding()) {
         EncabezadoPantalla(titulo = itinerario?.nombre.orEmpty(), onVolver = onVolver)
         val actual = itinerario
-        if (actual == null) {
+        if (error) {
+            EstadoError(onReintentar = viewModel::limpiarError)
+        } else if (actual == null) {
             EstadoVacio(titulo = stringResource(R.string.itinerarios_no_encontrado), mensaje = "")
             return@Column
         }

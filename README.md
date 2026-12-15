@@ -48,6 +48,8 @@ El archivo no está en el repositorio: pídelo al equipo o descárgalo desde la 
 Abre la carpeta en Android Studio, espera la sincronización de Gradle y ejecuta ▶ `app`.
 El mapa usa OpenStreetMap y no necesita API key.
 
+Consulta también el [Manual de instalación y uso](docs/manual.md) y la [Portada del proyecto](docs/portada.md).
+
 ## Backend: Firebase
 
 | Servicio | Uso en la app |

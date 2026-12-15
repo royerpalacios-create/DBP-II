@@ -12,7 +12,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -26,8 +30,11 @@ import com.altiplanogo.ui.components.AttractionCard
 import com.altiplanogo.ui.components.Buscador
 import com.altiplanogo.ui.components.ChipFiltro
 import com.altiplanogo.ui.components.EncabezadoPantalla
+import com.altiplanogo.ui.components.EstadoCarga
+import com.altiplanogo.ui.components.EstadoError
 import com.altiplanogo.ui.components.EstadoVacio
 import com.altiplanogo.ui.theme.AltiplanoGoTheme
+import com.altiplanogo.util.hayConexion
 
 /**
  * Pantalla 04 de Stitch. `categoriaInicial` viene de la ruta: si Inicio manda una categoría,
@@ -45,6 +52,10 @@ fun ExplorarScreen(
     val query by viewModel.query.collectAsStateWithLifecycle()
     val categoria by viewModel.categoria.collectAsStateWithLifecycle()
     val atractivos by viewModel.resultados.collectAsStateWithLifecycle()
+    val contexto = LocalContext.current
+    var cargando by remember { mutableStateOf(true) }
+    var sinConexion by remember { mutableStateOf(!hayConexion(contexto)) }
+    LaunchedEffect(atractivos) { cargando = false }
 
     ExplorarContenido(
         query = query,
@@ -54,6 +65,9 @@ fun ExplorarScreen(
         onCategoria = viewModel::onCategoria,
         onAbrirDetalle = onAbrirDetalle,
         onFavorito = viewModel::alternarFavorito,
+        cargando = cargando,
+        sinConexion = sinConexion,
+        onReintentar = { sinConexion = !hayConexion(contexto) },
         modifier = modifier
     )
 }
@@ -67,6 +81,9 @@ fun ExplorarContenido(
     onCategoria: (String?) -> Unit,
     onAbrirDetalle: (Int) -> Unit,
     onFavorito: (Int) -> Unit,
+    cargando: Boolean = false,
+    sinConexion: Boolean = false,
+    onReintentar: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -82,6 +99,13 @@ fun ExplorarContenido(
             placeholder = stringResource(R.string.explorar_buscar),
             modifier = Modifier.padding(horizontal = 16.dp)
         )
+
+        if (sinConexion) {
+            EstadoError(
+                onReintentar = onReintentar,
+                mensaje = stringResource(R.string.estado_sin_conexion)
+            )
+        }
 
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
@@ -103,7 +127,9 @@ fun ExplorarContenido(
             }
         }
 
-        if (atractivos.isEmpty()) {
+        if (cargando) {
+            EstadoCarga()
+        } else if (atractivos.isEmpty()) {
             EstadoVacio(
                 titulo = stringResource(R.string.explorar_sin_resultados),
                 mensaje = stringResource(R.string.explorar_sin_resultados_ayuda)

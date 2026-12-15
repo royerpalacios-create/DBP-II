@@ -33,6 +33,7 @@ import com.altiplanogo.ui.theme.AltiplanoGoTheme
 fun TarjetaMapa(
     atractivo: Atractivo,
     onVerDetalle: () -> Unit,
+    distanciaKm: Double? = null,
     modifier: Modifier = Modifier
 ) {
     Card(colors = coloresTarjeta(), modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
@@ -61,6 +62,13 @@ fun TarjetaMapa(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (distanciaKm != null) {
+                    Text(
+                        text = stringResource(R.string.mapa_distancia, distanciaKm),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
                 Calificacion(valor = atractivo.calificacion)
             }
             Spacer(Modifier.width(8.dp))
