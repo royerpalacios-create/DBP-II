@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// Reglas de seguridad de Altiplano GO.
+// El servidor (Firestore) verifica sesión, propiedad y rol: ocultar botones no basta.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logueado() {
+      return request.auth != null;
+    }
+    function esDueno(uid) {
+      return logueado() && request.auth.uid == uid;
+    }
+    function rol() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol;
+    }
+    function esAdmin() {
+      return logueado() && rol() == 'admin';
+    }
+
+    // Perfil de cada usuario. Nadie puede darse a sí mismo otro rol.
+    match /usuarios/{uid} {
+      allow read: if esDueno(uid) || esAdmin();
+      allow create: if esDueno(uid) && request.resource.data.rol == 'usuario';
+      allow update: if (esDueno(uid) && request.resource.data.rol == resource.data.rol) || esAdmin();
+      allow delete: if esAdmin();
+
+      // Favoritos: solo el dueño los ve y los cambia.
+      match /favoritos/{atractivoId} {
+        allow read, write: if esDueno(uid);
+      }
+    }
+
+    // Catálogo público: todos leen, solo el administrador escribe.
+    match /atractivos/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+
+    // Platos y festividades: igual que el catálogo.
+    match /platos/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+    match /festividades/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+
+    // Negocios: todos leen; los edita su responsable (sin poder cambiar de dueño) o el administrador.
+    match /negocios/{id} {
+      allow read: if true;
+      allow create, delete: if esAdmin();
+      allow update: if esAdmin()
+        || (logueado()
+            && resource.data.responsableUid == request.auth.uid
+            && request.resource.data.responsableUid == resource.data.responsableUid);
+    }
+
+    // Reseñas: una por usuario y lugar (id = lugarId_uid), calificación 1 a 5.
+    match /resenas/{resenaId} {
+      allow read: if true;
+      allow create: if logueado()
+        && request.resource.data.uid == request.auth.uid
+        && resenaId == request.resource.data.lugarId + '_' + request.auth.uid
+        && request.resource.data.calificacion is int
+        && request.resource.data.calificacion >= 1
+        && request.resource.data.calificacion <= 5
+        && request.resource.data.comentario.size() <= 500;
+      allow update: if logueado()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.calificacion is int
+        && request.resource.data.calificacion >= 1
+        && request.resource.data.calificacion <= 5
+        && request.resource.data.comentario.size() <= 500;
+      allow delete: if (logueado() && resource.data.uid == request.auth.uid) || esAdmin();
+    }
+
+    // Itinerarios: privados de cada usuario.
+    match /itinerarios/{id} {
+      allow read, update, delete: if logueado() && resource.data.uid == request.auth.uid;
+      allow create: if logueado() && request.resource.data.uid == request.auth.uid;
+    }
+  }
+}

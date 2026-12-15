@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,13 +29,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.altiplanogo.R
+import com.altiplanogo.data.repository.ErrorAuth
 import com.altiplanogo.ui.components.BotonDorado
 import com.altiplanogo.ui.components.CampoTexto
 import com.altiplanogo.ui.components.ChipFiltro
 import com.altiplanogo.ui.components.LogoAlpaca
 import com.altiplanogo.ui.theme.AltiplanoGoTheme
 
-/** Pantalla 09 de Stitch (solo visual): no hay servidor; si los datos son válidos entra a Inicio. */
+/** Pantalla 09 de Stitch: inicio de sesión y registro con Firebase Authentication. */
 @Composable
 fun LoginScreen(
     onIngresar: () -> Unit,
@@ -42,13 +45,19 @@ fun LoginScreen(
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
 
+    // Cuando el servidor acepta el ingreso o el registro, pasa a Inicio.
+    LaunchedEffect(estado.ingresoExitoso) {
+        if (estado.ingresoExitoso) onIngresar()
+    }
+
     LoginContenido(
         estado = estado,
         onModo = viewModel::onModo,
         onNombre = viewModel::onNombre,
         onCorreo = viewModel::onCorreo,
         onContrasena = viewModel::onContrasena,
-        onEnviar = { if (viewModel.validar()) onIngresar() },
+        onEnviar = viewModel::enviar,
+        onOlvido = viewModel::recuperarContrasena,
         modifier = modifier
     )
 }
@@ -61,6 +70,7 @@ fun LoginContenido(
     onCorreo: (String) -> Unit,
     onContrasena: (String) -> Unit,
     onEnviar: () -> Unit,
+    onOlvido: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -109,6 +119,7 @@ fun LoginContenido(
                 valor = estado.nombre,
                 onValorChange = onNombre,
                 etiqueta = stringResource(R.string.login_nombre),
+                mensajeError = if (estado.errorNombre) stringResource(R.string.login_error_nombre) else null,
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -130,22 +141,53 @@ fun LoginContenido(
         )
 
         if (!estado.modoRegistro) {
-            TextButton(onClick = { /* visual: sin servidor */ }) {
+            TextButton(onClick = onOlvido, enabled = !estado.cargando) {
                 Text(
                     text = stringResource(R.string.login_olvido),
                     color = MaterialTheme.colorScheme.secondary
                 )
             }
         }
+        estado.errorServidor?.let { error ->
+            Text(
+                text = stringResource(error.mensaje()),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        }
+        if (estado.avisoRecuperacion) {
+            Text(
+                text = stringResource(R.string.login_aviso_recuperacion),
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        }
         Spacer(Modifier.height(8.dp))
-        BotonDorado(
-            texto = stringResource(
-                if (estado.modoRegistro) R.string.login_boton_crear else R.string.login_boton_ingresar
-            ),
-            onClick = onEnviar,
-            modifier = Modifier.fillMaxWidth()
-        )
+        if (estado.cargando) {
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        } else {
+            BotonDorado(
+                texto = stringResource(
+                    if (estado.modoRegistro) R.string.login_boton_crear else R.string.login_boton_ingresar
+                ),
+                onClick = onEnviar,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
+}
+
+/** Texto que ve el usuario para cada error del servidor. */
+private fun ErrorAuth.mensaje(): Int = when (this) {
+    ErrorAuth.CREDENCIALES -> R.string.login_error_credenciales
+    ErrorAuth.CORREO_EN_USO -> R.string.login_error_correo_en_uso
+    ErrorAuth.CONTRASENA_DEBIL -> R.string.login_error_contrasena_debil
+    ErrorAuth.SIN_RED -> R.string.login_error_sin_red
+    ErrorAuth.DESCONOCIDO -> R.string.login_error_desconocido
 }
 
 @Preview(showSystemUi = true)
@@ -154,7 +196,7 @@ private fun LoginPreview() {
     AltiplanoGoTheme {
         LoginContenido(
             estado = LoginUiState(correo = "correo-malo", errorCorreo = true),
-            onModo = {}, onNombre = {}, onCorreo = {}, onContrasena = {}, onEnviar = {}
+            onModo = {}, onNombre = {}, onCorreo = {}, onContrasena = {}, onEnviar = {}, onOlvido = {}
         )
     }
 }

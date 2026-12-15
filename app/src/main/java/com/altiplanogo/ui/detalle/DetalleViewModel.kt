@@ -20,7 +20,7 @@ class DetalleViewModel(
 
     // El atractivo con su estado de favorito actualizado
     val atractivo: StateFlow<Atractivo?> =
-        combine(_id, repo.favoritos) { id, favs ->
+        combine(_id, repo.favoritos, repo.atractivos) { id, favs, _ ->
             id?.let { repo.obtenerPorId(it) }?.let { a -> a.copy(esFavorito = a.id in favs) }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

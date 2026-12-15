@@ -60,6 +60,15 @@ import com.altiplanogo.ui.components.EstadoVacio
 import com.altiplanogo.ui.components.FavoritoBoton
 import com.altiplanogo.ui.theme.AltiplanoGoTheme
 import com.altiplanogo.ui.components.FormaPildora
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.altiplanogo.data.model.Lugar
+import com.altiplanogo.data.model.Parada
+import com.altiplanogo.ui.itinerarios.DialogoAgregarAItinerario
+import com.altiplanogo.ui.resenas.ResenasSeccion
 import java.util.Locale
 
 /**
@@ -82,6 +91,7 @@ fun DetalleScreen(
     }
     val atractivo by viewModel.atractivo.collectAsStateWithLifecycle()
     val cercanos by cercanosViewModel.cercanos.collectAsStateWithLifecycle()
+    var agregando by rememberSaveable { mutableStateOf(false) }
 
     DetalleContenido(
         atractivo = atractivo,
@@ -90,8 +100,25 @@ fun DetalleScreen(
         onFavorito = viewModel::alternarFavorito,
         onAbrirDetalle = onAbrirDetalle,
         onVerEnMapa = onVerEnMapa,
-        modifier = modifier
+        modifier = modifier,
+        // Firebase: añadir al itinerario y reseñas del atractivo.
+        extra = { actual ->
+            OutlinedButton(onClick = { agregando = true }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Rounded.Add, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.itinerarios_agregar))
+            }
+            ResenasSeccion(lugarId = Lugar.atractivo(actual.id))
+        }
     )
+
+    val actual = atractivo
+    if (agregando && actual != null) {
+        DialogoAgregarAItinerario(
+            parada = Parada(Lugar.TIPO_ATRACTIVO, actual.id.toString(), actual.nombre),
+            onCerrar = { agregando = false }
+        )
+    }
 }
 
 @Composable
@@ -102,7 +129,8 @@ fun DetalleContenido(
     onFavorito: () -> Unit,
     onAbrirDetalle: (Int) -> Unit,
     onVerEnMapa: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    extra: @Composable (Atractivo) -> Unit = {}
 ) {
     if (atractivo == null) {
         Column(
@@ -266,6 +294,9 @@ fun DetalleContenido(
                         }
                     }
                 }
+
+                // ---- Itinerario y reseñas (Firebase) ----
+                extra(atractivo)
 
                 // ---- Lugares cercanos ----
                 if (cercanos.isNotEmpty()) {
