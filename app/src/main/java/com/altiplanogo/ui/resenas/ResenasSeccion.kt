@@ -30,6 +30,7 @@ import com.altiplanogo.R
 import com.altiplanogo.data.model.Resena
 import com.altiplanogo.ui.components.BotonDorado
 import com.altiplanogo.ui.components.CampoTexto
+import com.altiplanogo.ui.components.EstadoCarga
 import com.altiplanogo.ui.components.coloresTarjeta
 import java.util.Locale
 
@@ -51,7 +52,9 @@ fun ResenasSeccion(
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(text = stringResource(R.string.resenas_titulo), style = MaterialTheme.typography.titleLarge)
-        if (estado.resenas.isNotEmpty()) {
+        if (estado.cargando) {
+            EstadoCarga()
+        } else if (estado.resenas.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Star, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
                 Spacer(Modifier.width(6.dp))
@@ -86,11 +89,16 @@ fun ResenasSeccion(
                     modifier = Modifier.fillMaxWidth()
                 )
                 if (formulario.errorServidor) {
-                    Text(
-                        stringResource(R.string.resenas_error_servidor),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    Column {
+                        Text(
+                            stringResource(R.string.resenas_error_servidor),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        TextButton(onClick = viewModel::publicar) {
+                            Text(stringResource(R.string.estado_error_reintentar))
+                        }
+                    }
                 }
                 if (formulario.guardada) {
                     Text(

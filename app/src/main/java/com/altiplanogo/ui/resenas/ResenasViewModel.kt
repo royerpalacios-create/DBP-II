@@ -21,7 +21,8 @@ import kotlinx.coroutines.launch
 data class ResenasUiState(
     val resenas: List<Resena> = emptyList(),
     val promedio: Double = 0.0,
-    val mia: Resena? = null
+    val mia: Resena? = null,
+    val cargando: Boolean = true
 )
 
 data class FormularioResena(
@@ -52,7 +53,8 @@ class ResenasViewModel(
             ResenasUiState(
                 resenas = lista,
                 promedio = if (lista.isEmpty()) 0.0 else lista.map { it.calificacion }.average(),
-                mia = lista.find { it.uid == usuario?.uid }
+                mia = lista.find { it.uid == usuario?.uid },
+                cargando = false
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ResenasUiState())
 

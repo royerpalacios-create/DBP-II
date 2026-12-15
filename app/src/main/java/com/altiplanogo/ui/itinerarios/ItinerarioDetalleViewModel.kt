@@ -34,6 +34,8 @@ class ItinerarioDetalleViewModel(
     private val _error = MutableStateFlow(false)
     val error: StateFlow<Boolean> = _error.asStateFlow()
 
+    fun limpiarError() { _error.value = false }
+
     fun cargar(itinerarioId: String) { id.value = itinerarioId }
 
     /** Mueve la parada [indice] una posición arriba (-1) o abajo (+1). */
@@ -79,6 +81,7 @@ class ItinerarioDetalleViewModel(
 
     private fun guardar(itinerario: Itinerario) {
         viewModelScope.launch {
+            _error.value = false
             repo.guardar(itinerario).onFailure { _error.value = true }
         }
     }

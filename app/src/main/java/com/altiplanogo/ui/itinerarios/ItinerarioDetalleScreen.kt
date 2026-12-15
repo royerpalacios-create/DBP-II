@@ -44,6 +44,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.altiplanogo.R
 import com.altiplanogo.data.model.Parada
 import com.altiplanogo.ui.components.EncabezadoPantalla
+import com.altiplanogo.ui.components.EstadoError
 import com.altiplanogo.ui.components.EstadoVacio
 import com.altiplanogo.ui.components.coloresTarjeta
 
@@ -59,13 +60,23 @@ fun ItinerarioDetalleScreen(
     LaunchedEffect(itinerarioId) { viewModel.cargar(itinerarioId) }
     val itinerario by viewModel.itinerario.collectAsStateWithLifecycle()
     val formulario by viewModel.formulario.collectAsStateWithLifecycle()
+    val error by viewModel.error.collectAsStateWithLifecycle()
     var confirmarBorrado by rememberSaveable { mutableStateOf(false) }
 
-    Column(modifier = modifier.fillMaxSize().safeDrawingPadding()) {
+    Column(modifier = modifier
+        .fillMaxSize()
+        .safeDrawingPadding()) {
         EncabezadoPantalla(titulo = itinerario?.nombre.orEmpty(), onVolver = onVolver)
         val actual = itinerario
+        if (error) {
+            EstadoError(onReintentar = viewModel::limpiarError)
+            return@Column
+        }
         if (actual == null) {
-            EstadoVacio(titulo = stringResource(R.string.itinerarios_no_encontrado), mensaje = "")
+            EstadoVacio(
+                titulo = stringResource(R.string.itinerarios_no_encontrado),
+                mensaje = ""
+            )
             return@Column
         }
 
@@ -74,13 +85,19 @@ fun ItinerarioDetalleScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "${actual.fecha} · " + stringResource(R.string.itinerarios_paradas, actual.paradas.size),
+                "${actual.fecha} · " + stringResource(
+                    R.string.itinerarios_paradas,
+                    actual.paradas.size
+                ),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)
             )
             IconButton(onClick = viewModel::abrirEdicion) {
-                Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.itinerarios_editar))
+                Icon(
+                    Icons.Rounded.Edit,
+                    contentDescription = stringResource(R.string.itinerarios_editar)
+                )
             }
             IconButton(onClick = { confirmarBorrado = true }) {
                 Icon(
@@ -103,7 +120,9 @@ fun ItinerarioDetalleScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                itemsIndexed(actual.paradas, key = { _, p -> "${p.tipo}_${p.id}" }) { indice, parada ->
+                itemsIndexed(
+                    actual.paradas,
+                    key = { _, p -> "${p.tipo}_${p.id}" }) { indice, parada ->
                     FilaParada(
                         numero = indice + 1,
                         parada = parada,
@@ -141,7 +160,10 @@ fun ItinerarioDetalleScreen(
                     confirmarBorrado = false
                     viewModel.eliminar(alTerminar = onVolver)
                 }) {
-                    Text(stringResource(R.string.itinerarios_eliminar_si), color = MaterialTheme.colorScheme.error)
+                    Text(
+                        stringResource(R.string.itinerarios_eliminar_si),
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             },
             dismissButton = {
@@ -166,7 +188,10 @@ private fun FilaParada(
     onQuitar: () -> Unit
 ) {
     Card(onClick = onAbrir, colors = coloresTarjeta(), modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Box(
                 modifier = Modifier
                     .size(32.dp)
@@ -176,15 +201,28 @@ private fun FilaParada(
                 Text("$numero", color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
             Spacer(Modifier.width(12.dp))
-            Text(parada.nombre, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Text(
+                parada.nombre,
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f)
+            )
             IconButton(onClick = onSubir, enabled = puedeSubir) {
-                Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = stringResource(R.string.itinerarios_subir))
+                Icon(
+                    Icons.Rounded.KeyboardArrowUp,
+                    contentDescription = stringResource(R.string.itinerarios_subir)
+                )
             }
             IconButton(onClick = onBajar, enabled = puedeBajar) {
-                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = stringResource(R.string.itinerarios_bajar))
+                Icon(
+                    Icons.Rounded.KeyboardArrowDown,
+                    contentDescription = stringResource(R.string.itinerarios_bajar)
+                )
             }
             IconButton(onClick = onQuitar) {
-                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.itinerarios_quitar))
+                Icon(
+                    Icons.Rounded.Close,
+                    contentDescription = stringResource(R.string.itinerarios_quitar)
+                )
             }
         }
     }

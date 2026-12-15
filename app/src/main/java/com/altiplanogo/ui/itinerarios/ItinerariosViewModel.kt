@@ -42,6 +42,8 @@ class ItinerariosViewModel(
     private val _error = MutableStateFlow(false)
     val error: StateFlow<Boolean> = _error.asStateFlow()
 
+    fun limpiarError() { _error.value = false }
+
     fun abrirNuevo() { _formulario.value = FormularioItinerario(visible = true, fecha = fechaDeHoy()) }
     fun cerrarFormulario() = _formulario.update { it.copy(visible = false) }
     fun onNombre(valor: String) = _formulario.update { it.copy(nombre = valor, errorNombre = false) }
@@ -53,6 +55,7 @@ class ItinerariosViewModel(
         _formulario.value = validado
         if (!validado.esValido) return
         viewModelScope.launch {
+            _error.value = false
             repo.crear(validado.nombre.trim(), validado.fecha.trim())
                 .onSuccess { id ->
                     if (parada != null) repo.agregarParada(id, parada)
