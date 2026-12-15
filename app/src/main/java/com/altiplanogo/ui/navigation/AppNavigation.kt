@@ -143,7 +143,8 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             ) { entry ->
                 ExplorarScreen(
                     categoriaInicial = entry.arguments?.getString(Rutas.ARG_CATEGORIA),
-                    onAbrirDetalle = { id -> navController.navigate(Rutas.detalle(id)) }
+                    onAbrirDetalle = { id -> navController.navigate(Rutas.detalle(id)) },
+                    onAbrirNegocio = { negocioId -> navController.navigate(Rutas.negocio(negocioId)) }
                 )
             }
 
@@ -161,7 +162,8 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 val id = entry.arguments?.getInt(Rutas.ARG_ATRACTIVO) ?: -1
                 MapaScreen(
                     atractivoInicial = id.takeIf { it >= 0 },
-                    onAbrirDetalle = { otroId -> navController.navigate(Rutas.detalle(otroId)) }
+                    onAbrirDetalle = { otroId -> navController.navigate(Rutas.detalle(otroId)) },
+                    onAbrirNegocio = { negocioId -> navController.navigate(Rutas.negocio(negocioId)) }
                 )
             }
 

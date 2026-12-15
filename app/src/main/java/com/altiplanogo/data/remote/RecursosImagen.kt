@@ -13,10 +13,13 @@ class RecursosImagen(private val context: Context) {
     fun nombre(recurso: Int): String =
         runCatching { context.resources.getResourceEntryName(recurso) }.getOrDefault("")
 
+    /** Id del drawable con ese nombre, o null si el nombre está vacío o no existe en la app. */
     @SuppressLint("DiscouragedApi") // se busca por nombre porque el dato viene de Firestore
-    fun id(nombre: String?): Int {
-        if (nombre.isNullOrBlank()) return R.drawable.placeholder_atractivo
+    fun idONull(nombre: String?): Int? {
+        if (nombre.isNullOrBlank() || nombre.startsWith("placeholder")) return null
         val id = context.resources.getIdentifier(nombre, "drawable", context.packageName)
-        return if (id != 0) id else R.drawable.placeholder_atractivo
+        return if (id != 0) id else null
     }
+
+    fun id(nombre: String?): Int = idONull(nombre) ?: R.drawable.placeholder_atractivo
 }

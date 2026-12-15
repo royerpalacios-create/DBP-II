@@ -2,6 +2,15 @@ package com.altiplanogo.ui.mapa
 
 import android.content.Context
 import android.Manifest
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.rounded.Place
+import com.altiplanogo.data.rutas.ErrorRuta
+import com.altiplanogo.data.rutas.Punto
+import com.altiplanogo.util.kmTexto
+import com.altiplanogo.util.tiempoTexto
+import org.osmdroid.util.BoundingBox
+import org.osmdroid.views.overlay.Polyline
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -59,6 +68,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.altiplanogo.R
 import com.altiplanogo.data.model.Atractivo
 import com.altiplanogo.data.model.Categoria
+import com.altiplanogo.data.model.Negocio
+import com.altiplanogo.ui.theme.Terracota
 import com.altiplanogo.ui.components.ChipFiltro
 import com.altiplanogo.ui.components.TarjetaMapa
 import org.osmdroid.config.Configuration
@@ -73,6 +84,7 @@ import org.osmdroid.views.overlay.Marker
 private val CENTRO_PUNO = GeoPoint(-15.5, -70.0)
 private const val ZOOM_INICIAL = 8.0
 private const val ZOOM_DETALLE = 11.0
+private const val ZOOM_CIUDAD = 17.0
 
 /**
  * Pantalla 06 de Stitch (J-12): mapa de OpenStreetMap (osmdroid) con sus colores normales,
@@ -86,13 +98,17 @@ private const val ZOOM_DETALLE = 11.0
 fun MapaScreen(
     atractivoInicial: Int?,
     onAbrirDetalle: (Int) -> Unit,
+    onAbrirNegocio: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MapaViewModel = viewModel()
 ) {
     val categoria by viewModel.categoria.collectAsStateWithLifecycle()
     val atractivos by viewModel.atractivos.collectAsStateWithLifecycle()
     val seleccionado by viewModel.seleccionado.collectAsStateWithLifecycle()
+    val restaurantes by viewModel.restaurantes.collectAsStateWithLifecycle()
+    val restaurante by viewModel.restauranteSeleccionado.collectAsStateWithLifecycle()
     val gps by viewModel.estadoUbicacion.collectAsStateWithLifecycle()
+    val estadoRuta by viewModel.estadoRuta.collectAsStateWithLifecycle()
     var explicarPermiso by rememberSaveable { mutableStateOf(false) }
 
     // Diálogo de permisos de Android. Si lo niega, el mapa y la lista siguen funcionando.
@@ -112,9 +128,15 @@ fun MapaScreen(
             colorPin = MaterialTheme.colorScheme.primary.toArgb(),
             onPinTocado = viewModel::onSeleccionar,
             onMapaTocado = { viewModel.onSeleccionar(null) },
+            restaurantes = restaurantes,
+            restauranteSeleccionado = restaurante,
+            colorRestaurante = Terracota.toArgb(),
+            onRestauranteTocado = viewModel::onSeleccionarRestaurante,
             ubicacion = gps.ubicacion,
             colorUsuario = MaterialTheme.colorScheme.tertiary.toArgb(),
-            textoUsuario = stringResource(R.string.ubicacion_aqui)
+            textoUsuario = stringResource(R.string.ubicacion_aqui),
+            trazo = estadoRuta.ruta?.trazo.orEmpty(),
+            colorRuta = MaterialTheme.colorScheme.primary.toArgb()
         )
 
         Column(
@@ -184,9 +206,42 @@ fun MapaScreen(
                         }
                         Spacer(Modifier.height(8.dp))
                     }
+                    // Cómo llegar: ruta por carretera con OSRM
+                    BotonComoLlegar(
+                        estado = estadoRuta,
+                        onClick = { if (!viewModel.comoLlegar(atractivo)) explicarPermiso = true }
+                    )
+                    Spacer(Modifier.height(8.dp))
                     TarjetaMapa(
                         atractivo = atractivo,
                         onVerDetalle = { onAbrirDetalle(atractivo.id) }
+                    )
+                }
+            }
+
+            // Tarjeta del restaurante elegido: también tiene "Cómo llegar"
+            restaurante?.let { negocio ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    gps.ubicacion?.let { yo ->
+                        val km = distanciaKm(yo.latitud, yo.longitud, negocio.latitud, negocio.longitud)
+                        Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = FormaPildora) {
+                            Text(
+                                text = stringResource(R.string.ubicacion_distancia, String.format(Locale.US, "%.1f", km)),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                            )
+                        }
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    BotonComoLlegar(
+                        estado = estadoRuta,
+                        onClick = { if (!viewModel.comoLlegar(negocio)) explicarPermiso = true }
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    TarjetaRestaurante(
+                        negocio = negocio,
+                        onVerDetalle = { onAbrirNegocio(negocio.id) }
                     )
                 }
             }
@@ -215,6 +270,43 @@ fun MapaScreen(
             },
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         )
+    }
+}
+
+/** Botón "Cómo llegar" con el resumen de la ruta (km y minutos) o el motivo si no hay ruta. */
+@Composable
+private fun BotonComoLlegar(estado: EstadoRuta, onClick: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = FormaPildora) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 4.dp)
+        ) {
+            TextButton(onClick = onClick, enabled = !estado.cargando) {
+                if (estado.cargando) {
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                } else {
+                    Icon(Icons.Rounded.Place, contentDescription = null, modifier = Modifier.size(18.dp))
+                }
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.ruta_como_llegar))
+            }
+            val ruta = estado.ruta
+            val texto = when {
+                ruta != null -> stringResource(R.string.ruta_resumen, kmTexto(ruta.distanciaKm), tiempoTexto(ruta.duracionMin))
+                estado.error == ErrorRuta.SIN_CARRETERA -> stringResource(R.string.ruta_sin_carretera)
+                estado.error != null -> stringResource(R.string.ruta_sin_conexion)
+                else -> null
+            }
+            if (texto != null) {
+                Text(
+                    texto,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier
+                        .padding(end = 12.dp)
+                        .widthIn(max = 200.dp)
+                )
+            }
+        }
     }
 }
 
@@ -247,9 +339,15 @@ private fun MapaOsm(
     colorPin: Int,
     onPinTocado: (Int) -> Unit,
     onMapaTocado: () -> Unit,
+    restaurantes: List<Negocio>,
+    restauranteSeleccionado: Negocio?,
+    colorRestaurante: Int,
+    onRestauranteTocado: (String) -> Unit,
     ubicacion: Ubicacion?,
     colorUsuario: Int,
-    textoUsuario: String
+    textoUsuario: String,
+    trazo: List<Punto>,
+    colorRuta: Int
 ) {
     val context = LocalContext.current
     val mapa = remember { crearMapa(context, onMapaTocado) }
@@ -278,19 +376,45 @@ private fun MapaOsm(
         }
     }
 
+    // Los restaurantes están en el centro de Puno: se acerca más para distinguirlos.
+    LaunchedEffect(restauranteSeleccionado?.id) {
+        restauranteSeleccionado?.let {
+            mapa.controller.animateTo(GeoPoint(it.latitud, it.longitud), ZOOM_CIUDAD, 800L)
+        }
+    }
+
     // Al obtener la ubicación, el mapa se centra en el usuario.
     LaunchedEffect(ubicacion) {
         ubicacion?.let { mapa.controller.animateTo(GeoPoint(it.latitud, it.longitud), ZOOM_DETALLE, 800L) }
+    }
+
+    // Con una ruta nueva, el mapa se ajusta para mostrarla completa.
+    LaunchedEffect(trazo) {
+        if (trazo.size >= 2) {
+            val caja = BoundingBox.fromGeoPoints(trazo.map { GeoPoint(it.latitud, it.longitud) })
+            mapa.post { mapa.zoomToBoundingBox(caja.increaseByScale(1.3f), true) }
+        }
     }
 
     AndroidView(
         factory = { mapa },
         modifier = Modifier.fillMaxSize(),
         update = { vista ->
-            // Quita los pines anteriores y dibuja los del filtro actual.
-            vista.overlays.removeAll { it is Marker }
+            // Quita la ruta y los pines anteriores, y dibuja los actuales.
+            vista.overlays.removeAll { it is Marker || it is Polyline }
+            if (trazo.size >= 2) {
+                vista.overlays.add(Polyline(vista).apply {
+                    setPoints(trazo.map { GeoPoint(it.latitud, it.longitud) })
+                    outlinePaint.color = colorRuta
+                    outlinePaint.strokeWidth = 12f
+                })
+            }
             atractivos.forEach { atractivo ->
                 vista.overlays.add(crearPin(vista, atractivo, colorPin, onPinTocado))
+            }
+            // Restaurantes con pin terracota
+            restaurantes.forEach { negocio ->
+                vista.overlays.add(crearPinRestaurante(vista, negocio, colorRestaurante, onRestauranteTocado))
             }
             // Pin "Estás aquí" con otro color
             ubicacion?.let { yo ->
@@ -382,5 +506,23 @@ private fun FiltrosCategoria(
                 onClick = { onCategoria(cat.etiqueta) }
             )
         }
+    }
+}
+
+private fun crearPinRestaurante(
+    mapa: MapView,
+    negocio: Negocio,
+    colorPin: Int,
+    onPinTocado: (String) -> Unit
+): Marker = Marker(mapa).apply {
+    position = GeoPoint(negocio.latitud, negocio.longitud)
+    title = negocio.nombre
+    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+    icon = ContextCompat.getDrawable(mapa.context, org.osmdroid.library.R.drawable.marker_default)
+        ?.mutate()
+        ?.apply { setTint(colorPin) }
+    setOnMarkerClickListener { _, _ ->
+        onPinTocado(negocio.id)
+        true
     }
 }

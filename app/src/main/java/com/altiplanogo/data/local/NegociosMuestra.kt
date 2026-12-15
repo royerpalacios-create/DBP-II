@@ -4,32 +4,59 @@ import com.altiplanogo.data.model.Negocio
 import com.altiplanogo.data.model.TipoNegocio
 
 /**
- * NEGOCIOS DE DEMOSTRACIÓN. Nombres, teléfonos y horarios son inventados;
- * las coordenadas caen en la ciudad de Puno solo para verlos en el mapa.
- * Se suben a Firestore desde el panel de administración y se muestran con la etiqueta
- * "Dato de muestra", como pide el enunciado.
+ * NEGOCIOS DEL DIRECTORIO.
+ * - Restaurantes: son restaurantes REALES del centro de Puno. Nombre y dirección tomados de
+ *   información pública; las coordenadas vienen de OpenStreetMap (© colaboradores de OpenStreetMap).
+ *   Horario y teléfono se dejan vacíos cuando no los pudimos confirmar: el responsable los completa.
+ * - Hospedaje, transporte y servicio: siguen siendo DATOS DE MUESTRA (nombres inventados) y se
+ *   muestran con la etiqueta "Dato de muestra", como pide el enunciado.
+ * Se suben a Firestore desde el panel de administración.
  */
 object NegociosMuestra {
     val lista = listOf(
         Negocio(
-            id = "muestra-restaurante-lago",
-            nombre = "Restaurante Sabores del Lago",
+            id = "restaurante-mojsa",
+            nombre = "Mojsa Restaurant",
             tipo = TipoNegocio.RESTAURANTE,
-            descripcion = "Cocina puneña: trucha frita, chairo y quinua. Dato de muestra para la demostración.",
-            direccion = "Jr. Lima, Cercado de Puno",
-            horario = "Lun–Dom 11:00–22:00",
-            telefono = "951 000 001",
-            latitud = -15.8405, longitud = -70.0262
+            descripcion = "Cocina novoandina con productos de la región, como el ceviche de trucha. Tiene mesas en un balcón frente a la Plaza de Armas.",
+            direccion = "Jr. Lima 635, 2.º piso (Plaza de Armas), Puno",
+            horario = "",
+            telefono = "992 497 939",
+            latitud = -15.840510, longitud = -70.027518,
+            esMuestra = false
         ),
         Negocio(
-            id = "muestra-cafe-altiplano",
-            nombre = "Café Altiplánico",
+            id = "restaurante-la-casona",
+            nombre = "La Casona Restaurant",
             tipo = TipoNegocio.RESTAURANTE,
-            descripcion = "Café de la selva de Puno y postres de quinua. Dato de muestra.",
-            direccion = "Jr. Arequipa, Cercado de Puno",
-            horario = "Lun–Sáb 08:00–20:00",
-            telefono = "951 000 002",
-            latitud = -15.8395, longitud = -70.0245
+            descripcion = "Cocina andina e internacional en una casona decorada con antigüedades, a media cuadra de la Plaza de Armas.",
+            direccion = "Jr. Lima 423, Puno",
+            horario = "",
+            telefono = "951 608 671",
+            latitud = -15.839101, longitud = -70.027949,
+            esMuestra = false
+        ),
+        Negocio(
+            id = "restaurante-balcones-de-puno",
+            nombre = "Balcones de Puno",
+            tipo = TipoNegocio.RESTAURANTE,
+            descripcion = "Comida peruana y del altiplano en pleno centro de la ciudad.",
+            direccion = "Jr. Libertad 354, Puno",
+            horario = "",
+            telefono = "",
+            latitud = -15.838921, longitud = -70.027832,
+            esMuestra = false
+        ),
+        Negocio(
+            id = "restaurante-casa-del-corregidor",
+            nombre = "La Casa del Corregidor",
+            tipo = TipoNegocio.RESTAURANTE,
+            descripcion = "Café bar en una casona colonial junto a la Catedral: cafés, postres y platos ligeros.",
+            direccion = "Jr. Deustua, junto a la Catedral, Puno",
+            horario = "",
+            telefono = "",
+            latitud = -15.840509, longitud = -70.028843,
+            esMuestra = false
         ),
         Negocio(
             id = "muestra-hospedaje-totora",
@@ -71,5 +98,13 @@ object NegociosMuestra {
             telefono = "951 000 006",
             latitud = -15.8412, longitud = -70.0275
         )
+    )
+
+    /** Restaurantes de muestra que ya no se usan: el panel de administración los borra de Firestore. */
+    val retirados = listOf(
+        "muestra-restaurante-lago",
+        "muestra-cafe-altiplano",
+        "muestra-picanteria-totorita",
+        "muestra-restaurante-quinua"
     )
 }
