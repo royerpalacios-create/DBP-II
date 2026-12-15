@@ -143,7 +143,8 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             ) { entry ->
                 ExplorarScreen(
                     categoriaInicial = entry.arguments?.getString(Rutas.ARG_CATEGORIA),
-                    onAbrirDetalle = { id -> navController.navigate(Rutas.detalle(id)) }
+                    onAbrirDetalle = { id -> navController.navigate(Rutas.detalle(id)) },
+                    onAbrirNegocio = { negocioId -> navController.navigate(Rutas.negocio(negocioId)) }
                 )
             }
 

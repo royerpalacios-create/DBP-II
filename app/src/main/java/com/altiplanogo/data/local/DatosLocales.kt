@@ -180,6 +180,173 @@ object DatosLocales {
                 "Respeta las estructuras, permanece en los recorridos habilitados y no muevas piedras.",
                 "Lleva agua, protección solar y abrigo para las condiciones del altiplano."
             )
+        ),
+        // ---------- Aventura ----------
+        Atractivo(
+            id = 9,
+            nombre = "Kayak a las islas Uros",
+            categoria = Categoria.AVENTURA,
+            descripcionCorta = "Remar desde el puerto de Puno hasta las islas flotantes, entre totorales del lago Titicaca.",
+            descripcionCompleta = "Operadores de Puno organizan salidas en kayak desde el puerto de la ciudad hacia las islas flotantes de los Uros, dentro de la Reserva Nacional del Titicaca. Antes de salir se dan indicaciones de seguridad y de técnica de remo; luego se navega entre totorales hasta las islas, donde la comunidad recibe a los visitantes. Es una forma activa de conocer la bahía de Puno.",
+            imagen = R.drawable.foto_uros_2,
+            latitud = -15.835746,
+            longitud = -70.015473,
+            fuente = "Operadores de turismo de Puno (salidas en kayak a los Uros); ubicación del Puerto Puno según OpenStreetMap.",
+            calificacion = 4.6,
+            altitud = 3810,
+            duracion = "3–4 h",
+            galeria = listOf(R.drawable.foto_lago_titicaca_3, R.drawable.foto_uros_3),
+            comoLlegar = "El punto de partida es el Puerto Puno, en la Av. Titicaca, a unos 15 minutos a pie de la Plaza de Armas. Reserva con un operador autorizado: suelen incluir el kayak, el chaleco salvavidas y un guía. Duración aproximada: 3–4 h.",
+            recomendaciones = listOf(
+                "Usa siempre el chaleco salvavidas y sigue al guía.",
+                "Sal por la mañana: por la tarde suele aumentar el viento en el lago.",
+                "Lleva protección solar, gorro y ropa que se pueda mojar."
+            )
+        ),
+        Atractivo(
+            id = 10,
+            nombre = "Caminata en el Cañón de Tinajani",
+            categoria = Categoria.AVENTURA,
+            descripcionCorta = "Senderos entre gigantescas formaciones rocosas, entre 3,960 y 4,150 m s. n. m.",
+            descripcionCompleta = "El Cañón de Tinajani, cerca de Ayaviri, tiene rutas de caminata de distinta dificultad entre sus formaciones de roca labradas por la erosión. Los recorridos van desde paseos cortos hasta subidas más exigentes, aproximadamente entre 3,960 y 4,150 m s. n. m. Es una buena opción para quienes buscan trekking y paisaje en el norte de Puno.",
+            imagen = R.drawable.foto_tinajani_2,
+            latitud = -14.9833,
+            longitud = -70.6167,
+            fuente = "MINCETUR: ficha de inventario 462, Cañón de Tinajani; guías de excursiones locales (altitudes de las caminatas).",
+            calificacion = 4.6,
+            altitud = 3960,
+            duracion = "2–4 h",
+            galeria = listOf(R.drawable.foto_tinajani_1),
+            comoLlegar = "Desde Ayaviri son unos 14 km hasta el cañón (alrededor de 20 minutos en auto o mototaxi). Desde Puno, el viaje hasta Ayaviri por Juliaca toma unas 2 h 30 min. Coordina la visita con la comunidad de Tinajani.",
+            recomendaciones = listOf(
+                "Elige la ruta según tu condición física y la aclimatación a la altura.",
+                "Lleva agua, abrigo cortaviento y calzado de trekking.",
+                "No escales formaciones inestables y quédate en los senderos."
+            )
+        ),
+        Atractivo(
+            id = 11,
+            nombre = "Mirador Kuntur Wasi",
+            categoria = Categoria.AVENTURA,
+            descripcionCorta = "La \"Casa del Cóndor\": más de 700 escalones hasta una vista de Puno y la bahía.",
+            descripcionCompleta = "Kuntur Wasi significa \"Casa del Cóndor\" en quechua. Es un mirador construido en homenaje al cóndor andino, en un cerro de la ciudad de Puno, a unos 3,990 m s. n. m. Se llega subiendo más de 700 escalones, y desde arriba se ve toda la ciudad y la bahía del lago Titicaca. Es muy visitado al atardecer.",
+            imagen = R.drawable.foto_lago_titicaca_2,
+            latitud = -15.847158,
+            longitud = -70.029975,
+            fuente = "Guías de turismo de Puno (altitud y escalinata); ubicación según OpenStreetMap. Foto: bahía de Puno (vista referencial).",
+            calificacion = 4.5,
+            altitud = 3990,
+            duracion = "1–2 h",
+            comoLlegar = "Desde la Plaza de Armas se puede subir a pie por las escalinatas (más de 700 escalones) o tomar un taxi de 5 a 7 minutos hasta cerca de la cima.",
+            recomendaciones = listOf(
+                "Sube despacio: a esta altura la escalinata cansa más de lo normal.",
+                "Ve al atardecer para la mejor vista de la bahía y lleva abrigo.",
+                "Visítalo de día o acompañado y no dejes residuos."
+            )
+        ),
+        Atractivo(
+            id = 12,
+            nombre = "Caminata a Pachatata y Pachamama",
+            categoria = Categoria.AVENTURA,
+            descripcionCorta = "Subida a las dos cumbres sagradas de la isla Amantaní, con restos ceremoniales y vista al lago.",
+            descripcionCompleta = "La isla Amantaní tiene dos cerros, Pachatata (Padre Tierra) y Pachamama (Madre Tierra), ambos de más de 4,000 m s. n. m. y coronados por antiguos recintos ceremoniales. Los senderos suben entre andenes de cultivo y ofrecen vistas del lago Titicaca; al atardecer la vista es especialmente bonita. La isla no tiene autos, así que todo se recorre a pie.",
+            imagen = R.drawable.foto_amantani,
+            latitud = -15.672493,
+            longitud = -69.717080,
+            fuente = "Guías de turismo sobre la isla Amantaní; ubicación de Pachamama según OpenStreetMap. Foto: Ingo Mehling (Wikimedia Commons, CC BY-SA 4.0).",
+            calificacion = 4.7,
+            altitud = 4000,
+            duracion = "2–3 h",
+            galeria = listOf(R.drawable.foto_taquile_3),
+            comoLlegar = "Desde el puerto de Puno salen lanchas a Amantaní por la mañana; lo usual es visitarla con un tour de dos días que incluye alojamiento con una familia de la isla. Desde el pueblo, la subida a cualquiera de las dos cumbres se hace a pie.",
+            recomendaciones = listOf(
+                "Sube despacio y descansa: la caminata supera los 4,000 m de altura.",
+                "Lleva linterna si vas al atardecer, para el regreso.",
+                "Respeta los recintos ceremoniales: algunos siguen usándose para ofrendas."
+            )
+        ),
+        Atractivo(
+            id = 13,
+            nombre = "Kayak y caminata en Llachón",
+            categoria = Categoria.AVENTURA,
+            descripcionCorta = "Turismo rural comunitario en la península de Capachica, con kayak, playas y senderos junto al lago.",
+            descripcionCompleta = "Llachón es una comunidad de la península de Capachica, a orillas del lago Titicaca, conocida por su turismo rural comunitario. Desde la península salen rutas de kayak (por ejemplo, unos 5 km entre Capachica y Llachón) y caminatas por la orilla. En la zona hay playas del lago como Chifrón y Ccotos.",
+            imagen = R.drawable.foto_capachica,
+            latitud = -15.72292,
+            longitud = -69.78393,
+            fuente = "Guías de turismo sobre Llachón y Capachica; ubicación según OpenStreetMap. Foto: Miro Denck (Wikimedia Commons, CC BY-SA 4.0).",
+            calificacion = 4.6,
+            altitud = 3810,
+            duracion = "Medio día o 1 día",
+            comoLlegar = "Se llega por carretera desde Puno pasando por el distrito de Capachica, o con un operador que organice el kayak y el traslado. Para quedarte a dormir, coordina con las familias o asociaciones de turismo rural de Llachón.",
+            recomendaciones = listOf(
+                "Usa chaleco salvavidas y sal con guía para el kayak.",
+                "Lleva protección solar fuerte: en el lago el sol y el viento son intensos.",
+                "Apoya a la comunidad comprando y alojándote con familias locales."
+            )
+        ),
+        // ---------- Artesanía ----------
+        Atractivo(
+            id = 14,
+            nombre = "Arte textil de Taquile",
+            categoria = Categoria.ARTESANIA,
+            descripcionCorta = "Tejidos reconocidos por la UNESCO como Patrimonio Cultural Inmaterial de la Humanidad.",
+            descripcionCompleta = "En la isla Taquile el tejido es parte de la vida diaria y lo practican hombres y mujeres. Los varones tejen a mano chullos y otras prendas, y las mujeres trabajan en telar fajas, chuspas y chalecos. Su arte textil fue proclamado Obra Maestra del Patrimonio Oral e Inmaterial de la Humanidad por la UNESCO en 2005 e inscrito en su Lista Representativa en 2008.",
+            imagen = R.drawable.foto_taquile_2,
+            latitud = -15.7667,
+            longitud = -69.6833,
+            fuente = "UNESCO: \"Taquile y su arte textil\" (Lista Representativa del Patrimonio Cultural Inmaterial).",
+            calificacion = 4.8,
+            altitud = 3950,
+            duracion = "Medio día (con la visita a la isla)",
+            galeria = listOf(R.drawable.foto_taquile_1),
+            comoLlegar = "Taquile se visita en lancha desde el puerto de Puno; el viaje dura unas 3 horas. Los tejidos se venden en la tienda comunal de la plaza principal de la isla.",
+            recomendaciones = listOf(
+                "Compra directamente a la comunidad para apoyar a los tejedores.",
+                "Pregunta el significado de los diseños: cada prenda cuenta algo de la vida de la isla.",
+                "Pide permiso antes de fotografiar a las personas."
+            )
+        ),
+        Atractivo(
+            id = 15,
+            nombre = "Artesanía de totora de los Uros",
+            categoria = Categoria.ARTESANIA,
+            descripcionCorta = "Balsas, canastas y adornos hechos con totora, la planta del lago con la que se construyen las islas.",
+            descripcionCompleta = "La totora es una planta acuática del lago Titicaca. Con ella las familias uros construyen sus islas flotantes y también elaboran artesanías: balsas en miniatura, canastas, esteras y adornos, además de coloridos bordados. Se venden en las mismas islas a quienes las visitan.",
+            imagen = R.drawable.foto_uros_3,
+            latitud = -15.8000,
+            longitud = -69.9667,
+            fuente = "MINCETUR: ficha de inventario 960, Islas Flotantes de los Uros; reportajes sobre la artesanía de totora.",
+            calificacion = 4.5,
+            altitud = 3810,
+            duracion = "1 h (durante la visita a los Uros)",
+            galeria = listOf(R.drawable.foto_uros_1),
+            comoLlegar = "Las artesanías se encuentran en las islas Uros, a unos 30 minutos en lancha desde el puerto de Puno.",
+            recomendaciones = listOf(
+                "Compra a las familias de la isla que visitas.",
+                "Las piezas de totora son livianas, pero protégelas para el viaje.",
+                "Si te muestran cómo trabajan la totora, pregunta y aprende el proceso."
+            )
+        ),
+        Atractivo(
+            id = 16,
+            nombre = "Torito de Pucará",
+            categoria = Categoria.ARTESANIA,
+            descripcionCorta = "La cerámica más emblemática de Puno, símbolo de protección y buena suerte para el hogar.",
+            descripcionCompleta = "El torito de Pucará es una figura de cerámica pintada que se coloca en los techos de las casas como símbolo de protección, fertilidad y buena suerte. Se originó en la comunidad ceramista de Checca Pupuja y tomó el nombre de Pucará porque se vendía en su estación de tren. Las técnicas de cerámica de Checca Pupuja son Patrimonio Cultural de la Nación y cada 18 de marzo se celebra el Día Nacional del Torito de Pucará.",
+            imagen = R.drawable.foto_torito_pucara,
+            latitud = -15.0420,
+            longitud = -70.3681,
+            fuente = "Ministerio de Cultura (Día Nacional del Torito de Pucará, Ley 31492); Agencia Andina. Foto: Pierre André Leclercq (Wikimedia Commons, CC BY-SA 4.0).",
+            calificacion = 4.7,
+            altitud = 3884,
+            duracion = "1 h",
+            comoLlegar = "Pucará está en la carretera de Juliaca a Cusco. En el pueblo hay talleres y tiendas de cerámica donde se pueden ver y comprar los toritos.",
+            recomendaciones = listOf(
+                "Visita un taller para ver cómo se moldean y pintan.",
+                "Envuélvelos bien: son de cerámica y se rompen con facilidad.",
+                "Compra a los artesanos locales para apoyar la tradición."
+            )
         )
     )
 
@@ -200,7 +367,7 @@ object DatosLocales {
             id = 3,
             nombre = "Chairo",
             descripcion = "Sopa espesa de chuño, verduras y carne, típica de la cocina andina de Puno. Es un plato contundente pensado para el frío del altiplano.",
-            imagen = imagenProvisional
+            imagen = R.drawable.plato_chairo
         ),
         Plato(
             id = 4,

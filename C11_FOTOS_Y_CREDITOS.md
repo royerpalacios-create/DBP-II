@@ -27,6 +27,10 @@ Fotos descargadas de Wikimedia Commons. Se redujeron a un máximo de 1080 px por
 | `foto_cutimbo_1.webp` | BrunoLocatelli | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3AChullpas_of_Cutimbo_in_Peru.jpg) |
 | `foto_cutimbo_2.webp` | BrunoLocatelli | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3ACutimbo,_Peru.jpg) |
 | `foto_cutimbo_3.webp` | Migueltitikaka | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3ACutimbo_funeral_tower.jpg) |
+| `plato_chairo.webp` | Eliseo Mamani Tumiri | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Chairo.jpg) (recortada a 4:3 y convertida a WebP) |
+| `foto_torito_pucara.webp` | Pierre André Leclercq | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Torito_de_Pucar%C3%A1_(Lampa)_Peru_en_2011.jpg) (recorte y WebP) |
+| `foto_amantani.webp` | Ingo Mehling | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Amantani_Interior.jpg) (recorte y WebP) |
+| `foto_capachica.webp` | Miro Denck | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lake_Titicaca_near_Capachica,_Peru.jpg) (recorte y WebP) |
 
 
 **Pendiente de la guía:** Tinajani dispone de dos fotografías distintas en total (portada y una imagen de galería). Falta una tercera fotografía distinta, con autorización y licencia abierta. No se duplicó ninguna.

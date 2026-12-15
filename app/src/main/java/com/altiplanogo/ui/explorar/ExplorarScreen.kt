@@ -26,6 +26,8 @@ import com.altiplanogo.R
 import com.altiplanogo.data.local.DatosLocales
 import com.altiplanogo.data.model.Atractivo
 import com.altiplanogo.data.model.Categoria
+import com.altiplanogo.data.model.Negocio
+import com.altiplanogo.data.model.Plato
 import com.altiplanogo.ui.components.AttractionCard
 import com.altiplanogo.ui.components.Buscador
 import com.altiplanogo.ui.components.ChipFiltro
@@ -33,6 +35,8 @@ import com.altiplanogo.ui.components.EncabezadoPantalla
 import com.altiplanogo.ui.components.EstadoCarga
 import com.altiplanogo.ui.components.EstadoError
 import com.altiplanogo.ui.components.EstadoVacio
+import com.altiplanogo.ui.components.TarjetaInfo
+import com.altiplanogo.ui.mapa.TarjetaRestaurante
 import com.altiplanogo.ui.theme.AltiplanoGoTheme
 import com.altiplanogo.util.hayConexion
 
@@ -45,6 +49,7 @@ fun ExplorarScreen(
     categoriaInicial: String?,
     onAbrirDetalle: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    onAbrirNegocio: (String) -> Unit = {},
     viewModel: ExplorarViewModel = viewModel()
 ) {
     LaunchedEffect(categoriaInicial) { viewModel.onCategoria(categoriaInicial) }
@@ -52,6 +57,8 @@ fun ExplorarScreen(
     val query by viewModel.query.collectAsStateWithLifecycle()
     val categoria by viewModel.categoria.collectAsStateWithLifecycle()
     val atractivos by viewModel.resultados.collectAsStateWithLifecycle()
+    val platos by viewModel.platos.collectAsStateWithLifecycle()
+    val restaurantes by viewModel.restaurantes.collectAsStateWithLifecycle()
     val contexto = LocalContext.current
     var cargando by remember { mutableStateOf(true) }
     var sinConexion by remember { mutableStateOf(!hayConexion(contexto)) }
@@ -61,6 +68,9 @@ fun ExplorarScreen(
         query = query,
         categoria = categoria,
         atractivos = atractivos,
+        platos = platos,
+        restaurantes = restaurantes,
+        onAbrirNegocio = onAbrirNegocio,
         onQueryChange = viewModel::onQueryChange,
         onCategoria = viewModel::onCategoria,
         onAbrirDetalle = onAbrirDetalle,
@@ -77,6 +87,9 @@ fun ExplorarContenido(
     query: String,
     categoria: String?,
     atractivos: List<Atractivo>,
+    platos: List<Plato> = emptyList(),
+    restaurantes: List<Negocio> = emptyList(),
+    onAbrirNegocio: (String) -> Unit = {},
     onQueryChange: (String) -> Unit,
     onCategoria: (String?) -> Unit,
     onAbrirDetalle: (Int) -> Unit,
@@ -129,7 +142,7 @@ fun ExplorarContenido(
 
         if (cargando) {
             EstadoCarga()
-        } else if (atractivos.isEmpty()) {
+        } else if (atractivos.isEmpty() && platos.isEmpty() && restaurantes.isEmpty()) {
             EstadoVacio(
                 titulo = stringResource(R.string.explorar_sin_resultados),
                 mensaje = stringResource(R.string.explorar_sin_resultados_ayuda)
@@ -140,6 +153,18 @@ fun ExplorarContenido(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Gastronomía: platos típicos de la región
+            items(platos, key = { "plato-${it.id}" }) { plato ->
+                TarjetaInfo(
+                    titulo = plato.nombre,
+                    descripcion = plato.descripcion,
+                    imagen = plato.imagen
+                )
+            }
+            // Gastronomía: restaurantes reales de Puno
+            items(restaurantes, key = { "restaurante-${it.id}" }) { negocio ->
+                TarjetaRestaurante(negocio = negocio, onVerDetalle = { onAbrirNegocio(negocio.id) })
+            }
             items(atractivos, key = { it.id }) { atractivo ->
                 AttractionCard(
                     atractivo = atractivo,
