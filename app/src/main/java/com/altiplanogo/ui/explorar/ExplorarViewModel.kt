@@ -25,7 +25,7 @@ class ExplorarViewModel(
 
     // Combina texto, categoría y favoritos para pintar el corazón correcto
     val resultados: StateFlow<List<Atractivo>> =
-        combine(_query, _categoria, repo.favoritos) { q, cat, favs ->
+        combine(_query, _categoria, repo.favoritos, repo.atractivos) { q, cat, favs, _ ->
             repo.buscar(q, cat).map { it.copy(esFavorito = it.id in favs) }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), repo.obtenerAtractivos())
 

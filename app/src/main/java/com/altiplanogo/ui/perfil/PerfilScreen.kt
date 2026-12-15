@@ -43,26 +43,40 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.altiplanogo.R
+import com.altiplanogo.data.model.Usuario
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.DateRange
 import com.altiplanogo.ui.components.EncabezadoPantalla
 import com.altiplanogo.ui.components.coloresTarjeta
 import com.altiplanogo.ui.theme.AltiplanoGoTheme
 
-/** Pantalla 08 de Stitch (visual): datos de ejemplo y el número real de favoritos. */
+/** Pantalla 08 de Stitch: nombre y correo del usuario con sesión y su número real de favoritos. */
 @Composable
 fun PerfilScreen(
     onFavoritos: () -> Unit,
+    onItinerarios: () -> Unit,
+    onNegocios: () -> Unit,
+    onAdmin: () -> Unit,
     onCerrarSesion: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PerfilViewModel = viewModel()
 ) {
     val favoritos by viewModel.cantidadFavoritos.collectAsStateWithLifecycle()
+    val usuario by viewModel.usuario.collectAsStateWithLifecycle()
 
     PerfilContenido(
-        nombre = viewModel.nombre,
-        correo = viewModel.correo,
+        nombre = usuario?.nombre.orEmpty(),
+        correo = usuario?.correo.orEmpty(),
+        rol = usuario?.rol ?: Usuario.ROL_USUARIO,
         cantidadFavoritos = favoritos,
         onFavoritos = onFavoritos,
-        onCerrarSesion = onCerrarSesion,
+        onItinerarios = onItinerarios,
+        onNegocios = onNegocios,
+        onAdmin = onAdmin,
+        onCerrarSesion = {
+            viewModel.cerrarSesion()
+            onCerrarSesion()
+        },
         modifier = modifier
     )
 }
@@ -74,7 +88,11 @@ fun PerfilContenido(
     cantidadFavoritos: Int,
     onFavoritos: () -> Unit,
     onCerrarSesion: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    rol: String = Usuario.ROL_USUARIO,
+    onItinerarios: () -> Unit = {},
+    onNegocios: () -> Unit = {},
+    onAdmin: () -> Unit = {}
 ) {
     // rememberSaveable: el diálogo no se cierra al girar el teléfono
     var mostrarAcercaDe by rememberSaveable { mutableStateOf(false) }
@@ -112,6 +130,11 @@ fun PerfilContenido(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Text(
+                text = stringResource(R.string.perfil_rol, rol),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Spacer(Modifier.height(8.dp))
             Text(
                 text = pluralStringResource(
@@ -126,8 +149,11 @@ fun PerfilContenido(
 
         Card(colors = coloresTarjeta(), modifier = Modifier.padding(horizontal = 16.dp)) {
             FilaMenu(Icons.Rounded.Favorite, stringResource(R.string.perfil_menu_favoritos), onFavoritos)
-            FilaMenu(Icons.Rounded.Settings, stringResource(R.string.perfil_menu_config), onClick = {})
-            FilaMenu(Icons.Rounded.Info, stringResource(R.string.perfil_menu_ayuda), onClick = {})
+            FilaMenu(Icons.Rounded.DateRange, stringResource(R.string.perfil_menu_itinerarios), onItinerarios)
+            FilaMenu(Icons.Rounded.Home, stringResource(R.string.perfil_menu_negocios), onNegocios)
+            if (rol == Usuario.ROL_ADMIN) {
+                FilaMenu(Icons.Rounded.Settings, stringResource(R.string.perfil_menu_admin), onAdmin)
+            }
             FilaMenu(
                 icono = Icons.Rounded.Info,
                 texto = stringResource(R.string.perfil_menu_acerca),

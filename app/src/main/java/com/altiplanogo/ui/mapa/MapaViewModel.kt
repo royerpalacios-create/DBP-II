@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
 /**
@@ -26,13 +26,13 @@ class MapaViewModel(
     val categoria: StateFlow<String?> = _categoria.asStateFlow()
 
     val atractivos: StateFlow<List<Atractivo>> =
-        _categoria.map { repo.buscar("", it) }
+        combine(_categoria, repo.atractivos) { categoria, _ -> repo.buscar("", categoria) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), repo.buscar("", null))
 
     private val _seleccionadoId = MutableStateFlow<Int?>(null)
 
     val seleccionado: StateFlow<Atractivo?> =
-        _seleccionadoId.map { id -> id?.let { repo.obtenerPorId(it) } }
+        combine(_seleccionadoId, repo.atractivos) { id, _ -> id?.let { repo.obtenerPorId(it) } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun onCategoria(categoria: String?) {
