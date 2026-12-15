@@ -7,6 +7,7 @@ import com.altiplanogo.data.model.Festividad
 import com.altiplanogo.data.repository.TurismoRepository
 import com.altiplanogo.di.AppContainer
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,6 +25,17 @@ class InicioViewModel(
         .stateIn(
             viewModelScope, SharingStarted.WhileSubscribed(5_000),
             repo.obtenerAtractivos().sortedByDescending { it.calificacion }.take(5)
+        )
+
+    /** RF-12: actualiza la selección cuando cambian los favoritos o el catálogo. */
+    val recomendaciones: StateFlow<RecomendacionesInicio> = combine(
+        repo.atractivos,
+        repo.favoritos
+    ) { catalogo, favoritos -> calcularRecomendacionesInicio(catalogo, favoritos) }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            calcularRecomendacionesInicio(repo.obtenerAtractivos(), emptySet())
         )
 
     private val _experiencias = MutableStateFlow(repo.obtenerFestividades())

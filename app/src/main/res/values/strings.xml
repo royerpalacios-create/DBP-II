@@ -85,6 +85,11 @@
     <string name="home_categorias">Categorías</string>
     <string name="home_destacados">Destacados</string>
     <string name="home_experiencias">Experiencias que no te puedes perder</string>
+    <string name="home_recomendaciones_titulo">Te puede gustar</string>
+    <string name="home_recomendaciones_misma_categoria">Mostramos lugares de las mismas categorías que tus favoritos, ordenados por calificación.</string>
+    <string name="home_recomendaciones_sin_favoritos">Como aún no tienes favoritos, mostramos los atractivos mejor calificados.</string>
+    <string name="home_recomendaciones_sin_coincidencias">No hay otros lugares de esas categorías; mostramos los atractivos mejor calificados.</string>
+    <string name="home_recomendaciones_vacias">Todavía no hay atractivos disponibles para recomendar.</string>
     <string name="home_sabores">🍲 Sabores del altiplano</string>
     <string name="explorar_todos">Todos</string>
     <string name="detalle_duracion">Duración</string>
