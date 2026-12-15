@@ -70,10 +70,12 @@ fun HomeScreen(
 ) {
     val destacados by viewModel.destacados.collectAsStateWithLifecycle()
     val experiencias by viewModel.experiencias.collectAsStateWithLifecycle()
+    val recomendaciones by viewModel.recomendaciones.collectAsStateWithLifecycle()
 
     HomeContenido(
         destacados = destacados,
         experiencias = experiencias,
+        recomendaciones = recomendaciones,
         onBuscar = onBuscar,
         onCategoria = onCategoria,
         onAbrirDetalle = onAbrirDetalle,
@@ -88,6 +90,7 @@ fun HomeScreen(
 fun HomeContenido(
     destacados: List<Atractivo>,
     experiencias: List<Festividad>,
+    recomendaciones: RecomendacionesInicio = RecomendacionesInicio(),
     onBuscar: () -> Unit,
     onCategoria: (String) -> Unit,
     onAbrirDetalle: (Int) -> Unit,
@@ -143,6 +146,35 @@ fun HomeContenido(
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(destacados, key = { it.id }) { atractivo ->
                 TarjetaDestacada(atractivo = atractivo, onClick = { onAbrirDetalle(atractivo.id) })
+            }
+        }
+
+        Titulo(stringResource(R.string.home_recomendaciones_titulo))
+        Text(
+            text = stringResource(
+                when (recomendaciones.criterio) {
+                    CriterioRecomendacion.MISMA_CATEGORIA_QUE_FAVORITOS ->
+                        R.string.home_recomendaciones_misma_categoria
+                    CriterioRecomendacion.MEJOR_CALIFICADOS_SIN_FAVORITOS ->
+                        R.string.home_recomendaciones_sin_favoritos
+                    CriterioRecomendacion.MEJOR_CALIFICADOS_SIN_COINCIDENCIAS ->
+                        R.string.home_recomendaciones_sin_coincidencias
+                }
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (recomendaciones.atractivos.isEmpty()) {
+            Text(
+                text = stringResource(R.string.home_recomendaciones_vacias),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(recomendaciones.atractivos, key = { it.id }) { atractivo ->
+                    TarjetaDestacada(atractivo = atractivo, onClick = { onAbrirDetalle(atractivo.id) })
+                }
             }
         }
 
@@ -276,6 +308,9 @@ private fun HomePreview() {
         HomeContenido(
             destacados = DatosLocales.atractivos.take(4),
             experiencias = DatosLocales.festividades,
+            recomendaciones = RecomendacionesInicio(
+                atractivos = DatosLocales.atractivos.sortedByDescending { it.calificacion }.take(4)
+            ),
             onBuscar = {}, onCategoria = {}, onAbrirDetalle = {},
             onExplorar = {}, onGastronomia = {}, onFestividades = {}
         )
