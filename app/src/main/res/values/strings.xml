@@ -192,4 +192,17 @@
     <string name="perfil_menu_negocios">Negocios turísticos</string>
     <string name="perfil_menu_admin">Administración</string>
     <string name="perfil_rol">Rol: %1$s</string>
+
+    <!-- GPS -->
+    <string name="ubicacion_mi_ubicacion">Mi ubicación</string>
+    <string name="ubicacion_aqui">Estás aquí</string>
+    <string name="ubicacion_permiso_titulo">¿Usar tu ubicación?</string>
+    <string name="ubicacion_permiso_texto">Altiplano GO usa tu ubicación solo para mostrarte en el mapa y calcular la distancia a cada lugar. No la guardamos ni la enviamos a ningún servidor.</string>
+    <string name="ubicacion_permitir">Permitir</string>
+    <string name="ubicacion_ahora_no">Ahora no</string>
+    <string name="ubicacion_denegada">Sin permiso de ubicación. Puedes seguir usando el mapa y la lista normalmente.</string>
+    <string name="ubicacion_sin_senal">No se pudo obtener tu ubicación. Activa el GPS e inténtalo de nuevo.</string>
+    <string name="ubicacion_distancia">A %1$s km de ti</string>
+    <string name="ubicacion_buscando">Buscando tu ubicación…</string>
+    <string name="ubicacion_cerrar">Cerrar aviso</string>
 </resources>
