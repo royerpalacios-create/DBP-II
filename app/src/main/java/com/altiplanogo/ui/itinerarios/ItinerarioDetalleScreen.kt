@@ -44,6 +44,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.altiplanogo.R
 import com.altiplanogo.data.model.Parada
 import com.altiplanogo.ui.components.EncabezadoPantalla
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material3.OutlinedButton
 import com.altiplanogo.ui.components.EstadoError
 import com.altiplanogo.ui.components.EstadoVacio
 import com.altiplanogo.ui.components.coloresTarjeta
@@ -61,6 +63,7 @@ fun ItinerarioDetalleScreen(
     val itinerario by viewModel.itinerario.collectAsStateWithLifecycle()
     val formulario by viewModel.formulario.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
+    val rutaOptima by viewModel.rutaOptima.collectAsStateWithLifecycle()
     var confirmarBorrado by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier = modifier
@@ -105,6 +108,29 @@ fun ItinerarioDetalleScreen(
                     contentDescription = stringResource(R.string.itinerarios_eliminar),
                     tint = MaterialTheme.colorScheme.error
                 )
+            }
+        }
+
+        // Ruta óptima: ordena las paradas por el camino más rápido (OSRM)
+        if (actual.paradas.size >= 2) {
+            if (rutaOptima.visible) {
+                TarjetaRutaOptima(
+                    estado = rutaOptima,
+                    onAplicar = viewModel::aplicarOrdenSugerido,
+                    onCerrar = viewModel::cerrarRutaOptima,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            } else {
+                OutlinedButton(
+                    onClick = viewModel::calcularRutaOptima,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                ) {
+                    Icon(Icons.Rounded.Place, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.ruta_optima))
+                }
             }
         }
 

@@ -57,6 +57,7 @@ Consulta también el [Manual de instalación y uso](docs/manual.md) y la [Portad
 | Firebase Authentication | Registro, inicio y cierre de sesión, recuperación de contraseña. Las contraseñas las guarda Firebase con hash. |
 | Cloud Firestore | Base de datos documental en `southamerica-west1`: perfiles de usuario con rol y favoritos (`usuarios/{uid}/favoritos`). |
 | Reglas de seguridad | [`docs/firestore.rules`](docs/firestore.rules): el servidor verifica sesión, dueño y rol (usuario, responsable, admin). |
+| OSRM (vía Retrofit) | Rutas por carretera sobre OpenStreetMap: "Cómo llegar" en el Mapa y "Ruta óptima" del itinerario. Servidor público gratuito, sin API key. |
 
 Plan **Spark** (gratuito, sin tarjeta).
 

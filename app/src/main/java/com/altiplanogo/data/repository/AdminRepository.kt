@@ -15,7 +15,7 @@ interface AdminRepository {
     val usuarios: Flow<List<Usuario>>
     suspend fun cambiarRol(uid: String, rol: String): Result<Unit>
 
-    /** Sube a Firestore el catálogo de la app y los negocios de muestra. Devuelve cuántos documentos escribió. */
+    /** Sube a Firestore el catálogo de la app y el directorio de negocios. Devuelve cuántos documentos escribió. */
     suspend fun cargarDatosDemostracion(): Result<Int>
 }
 
@@ -59,6 +59,8 @@ class AdminRepositoryFirebase(
         NegociosMuestra.lista.forEach {
             lote.set(db.collection("negocios").document(it.id), mapeo.datos(it)); total++
         }
+        // Los restaurantes inventados se reemplazaron por restaurantes reales.
+        NegociosMuestra.retirados.forEach { lote.delete(db.collection("negocios").document(it)) }
         return lote.commit().esperarEscritura().map { total }
     }
 }

@@ -205,4 +205,16 @@
     <string name="ubicacion_distancia">A %1$s km de ti</string>
     <string name="ubicacion_buscando">Buscando tu ubicación…</string>
     <string name="ubicacion_cerrar">Cerrar aviso</string>
+
+    <!-- Rutas (OSRM sobre OpenStreetMap) -->
+    <string name="ruta_como_llegar">Cómo llegar</string>
+    <string name="ruta_resumen">%1$s km · %2$s en auto</string>
+    <string name="ruta_sin_carretera">No hay ruta en auto hasta aquí. A las islas se llega en bote desde el puerto de Puno.</string>
+    <string name="ruta_sin_conexion">No se pudo calcular la ruta. Revisa tu conexión.</string>
+    <string name="ruta_optima">Ruta óptima</string>
+    <string name="ruta_calculando">Calculando el mejor orden…</string>
+    <string name="ruta_pocas_paradas">Se necesitan al menos 2 paradas con acceso en auto.</string>
+    <string name="ruta_desde_ubicacion">desde tu ubicación</string>
+    <string name="ruta_en_bote">Sin acceso en auto (se llega en bote): %1$s</string>
+    <string name="ruta_aplicar">Usar este orden</string>
 </resources>
