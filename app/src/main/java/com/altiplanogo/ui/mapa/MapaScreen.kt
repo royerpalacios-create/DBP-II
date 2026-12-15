@@ -1,11 +1,6 @@
 package com.altiplanogo.ui.mapa
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
-import android.location.LocationManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,9 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
@@ -42,7 +35,6 @@ import com.altiplanogo.data.model.Atractivo
 import com.altiplanogo.data.model.Categoria
 import com.altiplanogo.ui.components.ChipFiltro
 import com.altiplanogo.ui.components.TarjetaMapa
-import com.altiplanogo.util.distanciaKm
 import org.osmdroid.config.Configuration
 import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
@@ -51,11 +43,16 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 
+/** Centro inicial: región Puno, con el lago y los atractivos a la vista. */
 private val CENTRO_PUNO = GeoPoint(-15.5, -70.0)
 private const val ZOOM_INICIAL = 8.0
 private const val ZOOM_DETALLE = 11.0
 
-/** Mapa OSM: el permiso se solicita solo al entrar y el mapa funciona aunque se rechace. */
+/**
+ * Pantalla 06 de Stitch (J-12): mapa de OpenStreetMap (osmdroid) con sus colores normales,
+ * un pin dorado por atractivo, chips de categoría arriba y la TarjetaMapa de Kevin
+ * abajo al tocar un pin. No necesita API key ni cuenta de facturación.
+ */
 @Composable
 fun MapaScreen(
     atractivoInicial: Int?,
@@ -63,28 +60,11 @@ fun MapaScreen(
     modifier: Modifier = Modifier,
     viewModel: MapaViewModel = viewModel()
 ) {
-    val context = LocalContext.current
     val categoria by viewModel.categoria.collectAsStateWithLifecycle()
     val atractivos by viewModel.atractivos.collectAsStateWithLifecycle()
     val seleccionado by viewModel.seleccionado.collectAsStateWithLifecycle()
-    var ubicacion by remember { mutableStateOf<GeoPoint?>(null) }
 
-    val solicitarPermiso = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { permisos ->
-        if (permisos.values.any { it }) ubicacion = ultimaUbicacion(context)
-    }
-
-    LaunchedEffect(Unit) {
-        if (tienePermisoUbicacion(context)) {
-            ubicacion = ultimaUbicacion(context)
-        } else {
-            solicitarPermiso.launch(
-                arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
-            )
-        }
-    }
-
+    // Desde "Ver en el mapa" del Detalle: abre la tarjeta de ese atractivo.
     LaunchedEffect(atractivoInicial) {
         if (atractivoInicial != null) viewModel.onSeleccionar(atractivoInicial)
     }
@@ -93,12 +73,12 @@ fun MapaScreen(
         MapaOsm(
             atractivos = atractivos,
             seleccionado = seleccionado,
-            ubicacion = ubicacion,
             colorPin = MaterialTheme.colorScheme.primary.toArgb(),
             onPinTocado = viewModel::onSeleccionar,
             onMapaTocado = { viewModel.onSeleccionar(null) }
         )
 
+        // Chips de categoría flotando sobre el mapa
         FiltrosCategoria(
             categoria = categoria,
             onCategoria = viewModel::onCategoria,
@@ -109,13 +89,11 @@ fun MapaScreen(
                 .statusBarsPadding()
         )
 
+        // Tarjeta del pin seleccionado
         seleccionado?.let { atractivo ->
             TarjetaMapa(
                 atractivo = atractivo,
                 onVerDetalle = { onAbrirDetalle(atractivo.id) },
-                distanciaKm = ubicacion?.let {
-                    distanciaKm(it.latitude, it.longitude, atractivo.latitud, atractivo.longitud)
-                },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(16.dp)
@@ -124,19 +102,23 @@ fun MapaScreen(
     }
 }
 
+/**
+ * El MapView de osmdroid es una vista clásica de Android, así que se envuelve
+ * con AndroidView. Los pines se vuelven a dibujar cada vez que cambia la lista.
+ */
 @Composable
 private fun MapaOsm(
     atractivos: List<Atractivo>,
     seleccionado: Atractivo?,
-    ubicacion: GeoPoint?,
     colorPin: Int,
     onPinTocado: (Int) -> Unit,
     onMapaTocado: () -> Unit
 ) {
     val context = LocalContext.current
     val mapa = remember { crearMapa(context, onMapaTocado) }
-    val lifecycleOwner = LocalLifecycleOwner.current
 
+    // El mapa necesita saber cuándo la pantalla se pausa o se reanuda.
+    val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observador = LifecycleEventObserver { _, evento ->
             when (evento) {
@@ -152,6 +134,7 @@ private fun MapaOsm(
         }
     }
 
+    // Centra el mapa en el pin elegido (desde el Detalle o al tocarlo).
     LaunchedEffect(seleccionado?.id) {
         seleccionado?.let {
             mapa.controller.animateTo(GeoPoint(it.latitud, it.longitud), ZOOM_DETALLE, 800L)
@@ -162,17 +145,19 @@ private fun MapaOsm(
         factory = { mapa },
         modifier = Modifier.fillMaxSize(),
         update = { vista ->
+            // Quita los pines anteriores y dibuja los del filtro actual.
             vista.overlays.removeAll { it is Marker }
             atractivos.forEach { atractivo ->
                 vista.overlays.add(crearPin(vista, atractivo, colorPin, onPinTocado))
             }
-            ubicacion?.let { vista.overlays.add(crearPinUbicacion(vista, it)) }
             vista.invalidate()
         }
     )
 }
 
 private fun crearMapa(context: Context, onMapaTocado: () -> Unit): MapView {
+    // osmdroid pide identificar la app ante los servidores de OpenStreetMap
+    // y guardar su caché dentro de la carpeta de la app.
     Configuration.getInstance().apply {
         userAgentValue = context.packageName
         osmdroidBasePath = context.cacheDir
@@ -187,6 +172,7 @@ private fun crearMapa(context: Context, onMapaTocado: () -> Unit): MapView {
         )
         controller.setZoom(ZOOM_INICIAL)
         controller.setCenter(CENTRO_PUNO)
+        // Tocar el mapa (fuera de un pin) cierra la tarjeta.
         overlays.add(
             MapEventsOverlay(object : MapEventsReceiver {
                 override fun singleTapConfirmedHelper(p: GeoPoint?): Boolean {
@@ -213,39 +199,9 @@ private fun crearPin(
         ?.mutate()
         ?.apply { setTint(colorPin) }
     setOnMarkerClickListener { _, _ ->
-        onPinTocado(atractivo.id)
-        true
+        onPinTocado(atractivo.id) // el centrado lo hace LaunchedEffect(seleccionado)
+        true // true = no mostramos la burbuja de osmdroid, usamos la TarjetaMapa
     }
-}
-
-private fun crearPinUbicacion(mapa: MapView, ubicacion: GeoPoint): Marker = Marker(mapa).apply {
-    position = ubicacion
-    title = "Mi ubicación"
-    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-    icon = ContextCompat.getDrawable(mapa.context, org.osmdroid.library.R.drawable.marker_default)
-        ?.mutate()
-        ?.apply { setTint(0xff2e7d32.toInt()) }
-}
-
-private fun tienePermisoUbicacion(context: Context): Boolean =
-    ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
-        PackageManager.PERMISSION_GRANTED ||
-        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
-        PackageManager.PERMISSION_GRANTED
-
-/** Lee una ubicación ya disponible; no inicia seguimiento fuera de la pantalla del mapa. */
-private fun ultimaUbicacion(context: Context): GeoPoint? {
-    if (!tienePermisoUbicacion(context)) return null
-    val manager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return null
-    val ubicaciones = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
-        .mapNotNull { proveedor ->
-            try {
-                manager.getLastKnownLocation(proveedor)
-            } catch (_: SecurityException) {
-                null
-            }
-        }
-    return ubicaciones.maxByOrNull { it.time }?.let { GeoPoint(it.latitude, it.longitude) }
 }
 
 @Composable

@@ -67,11 +67,16 @@ fun ItinerarioDetalleScreen(
         EncabezadoPantalla(titulo = itinerario?.nombre.orEmpty(), onVolver = onVolver)
         val actual = itinerario
         if (error) {
-            EstadoError(onReintentar = viewModel::limpiarError)
-        } else if (actual == null) {
-            EstadoVacio(titulo = stringResource(R.string.itinerarios_no_encontrado), mensaje = "")
-            return@Column
-        }
+    EstadoError(onReintentar = viewModel::limpiarError)
+    return@Column
+}
+if (actual == null) {
+    EstadoVacio(
+        titulo = stringResource(R.string.itinerarios_no_encontrado),
+        mensaje = ""
+    )
+    return@Column
+}
 
         Row(
             Modifier.padding(horizontal = 16.dp),
