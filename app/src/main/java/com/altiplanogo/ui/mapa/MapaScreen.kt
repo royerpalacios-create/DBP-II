@@ -68,6 +68,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.altiplanogo.R
 import com.altiplanogo.data.model.Atractivo
 import com.altiplanogo.data.model.Categoria
+import com.altiplanogo.data.model.Negocio
+import com.altiplanogo.ui.theme.Terracota
 import com.altiplanogo.ui.components.ChipFiltro
 import com.altiplanogo.ui.components.TarjetaMapa
 import org.osmdroid.config.Configuration
@@ -82,6 +84,7 @@ import org.osmdroid.views.overlay.Marker
 private val CENTRO_PUNO = GeoPoint(-15.5, -70.0)
 private const val ZOOM_INICIAL = 8.0
 private const val ZOOM_DETALLE = 11.0
+private const val ZOOM_CIUDAD = 17.0
 
 /**
  * Pantalla 06 de Stitch (J-12): mapa de OpenStreetMap (osmdroid) con sus colores normales,
@@ -95,12 +98,15 @@ private const val ZOOM_DETALLE = 11.0
 fun MapaScreen(
     atractivoInicial: Int?,
     onAbrirDetalle: (Int) -> Unit,
+    onAbrirNegocio: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MapaViewModel = viewModel()
 ) {
     val categoria by viewModel.categoria.collectAsStateWithLifecycle()
     val atractivos by viewModel.atractivos.collectAsStateWithLifecycle()
     val seleccionado by viewModel.seleccionado.collectAsStateWithLifecycle()
+    val restaurantes by viewModel.restaurantes.collectAsStateWithLifecycle()
+    val restaurante by viewModel.restauranteSeleccionado.collectAsStateWithLifecycle()
     val gps by viewModel.estadoUbicacion.collectAsStateWithLifecycle()
     val estadoRuta by viewModel.estadoRuta.collectAsStateWithLifecycle()
     var explicarPermiso by rememberSaveable { mutableStateOf(false) }
@@ -122,6 +128,10 @@ fun MapaScreen(
             colorPin = MaterialTheme.colorScheme.primary.toArgb(),
             onPinTocado = viewModel::onSeleccionar,
             onMapaTocado = { viewModel.onSeleccionar(null) },
+            restaurantes = restaurantes,
+            restauranteSeleccionado = restaurante,
+            colorRestaurante = Terracota.toArgb(),
+            onRestauranteTocado = viewModel::onSeleccionarRestaurante,
             ubicacion = gps.ubicacion,
             colorUsuario = MaterialTheme.colorScheme.tertiary.toArgb(),
             textoUsuario = stringResource(R.string.ubicacion_aqui),
@@ -205,6 +215,33 @@ fun MapaScreen(
                     TarjetaMapa(
                         atractivo = atractivo,
                         onVerDetalle = { onAbrirDetalle(atractivo.id) }
+                    )
+                }
+            }
+
+            // Tarjeta del restaurante elegido: también tiene "Cómo llegar"
+            restaurante?.let { negocio ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    gps.ubicacion?.let { yo ->
+                        val km = distanciaKm(yo.latitud, yo.longitud, negocio.latitud, negocio.longitud)
+                        Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = FormaPildora) {
+                            Text(
+                                text = stringResource(R.string.ubicacion_distancia, String.format(Locale.US, "%.1f", km)),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                            )
+                        }
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    BotonComoLlegar(
+                        estado = estadoRuta,
+                        onClick = { if (!viewModel.comoLlegar(negocio)) explicarPermiso = true }
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    TarjetaRestaurante(
+                        negocio = negocio,
+                        onVerDetalle = { onAbrirNegocio(negocio.id) }
                     )
                 }
             }
@@ -302,6 +339,10 @@ private fun MapaOsm(
     colorPin: Int,
     onPinTocado: (Int) -> Unit,
     onMapaTocado: () -> Unit,
+    restaurantes: List<Negocio>,
+    restauranteSeleccionado: Negocio?,
+    colorRestaurante: Int,
+    onRestauranteTocado: (String) -> Unit,
     ubicacion: Ubicacion?,
     colorUsuario: Int,
     textoUsuario: String,
@@ -335,6 +376,13 @@ private fun MapaOsm(
         }
     }
 
+    // Los restaurantes están en el centro de Puno: se acerca más para distinguirlos.
+    LaunchedEffect(restauranteSeleccionado?.id) {
+        restauranteSeleccionado?.let {
+            mapa.controller.animateTo(GeoPoint(it.latitud, it.longitud), ZOOM_CIUDAD, 800L)
+        }
+    }
+
     // Al obtener la ubicación, el mapa se centra en el usuario.
     LaunchedEffect(ubicacion) {
         ubicacion?.let { mapa.controller.animateTo(GeoPoint(it.latitud, it.longitud), ZOOM_DETALLE, 800L) }
@@ -363,6 +411,10 @@ private fun MapaOsm(
             }
             atractivos.forEach { atractivo ->
                 vista.overlays.add(crearPin(vista, atractivo, colorPin, onPinTocado))
+            }
+            // Restaurantes con pin terracota
+            restaurantes.forEach { negocio ->
+                vista.overlays.add(crearPinRestaurante(vista, negocio, colorRestaurante, onRestauranteTocado))
             }
             // Pin "Estás aquí" con otro color
             ubicacion?.let { yo ->
@@ -454,5 +506,23 @@ private fun FiltrosCategoria(
                 onClick = { onCategoria(cat.etiqueta) }
             )
         }
+    }
+}
+
+private fun crearPinRestaurante(
+    mapa: MapView,
+    negocio: Negocio,
+    colorPin: Int,
+    onPinTocado: (String) -> Unit
+): Marker = Marker(mapa).apply {
+    position = GeoPoint(negocio.latitud, negocio.longitud)
+    title = negocio.nombre
+    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+    icon = ContextCompat.getDrawable(mapa.context, org.osmdroid.library.R.drawable.marker_default)
+        ?.mutate()
+        ?.apply { setTint(colorPin) }
+    setOnMarkerClickListener { _, _ ->
+        onPinTocado(negocio.id)
+        true
     }
 }
