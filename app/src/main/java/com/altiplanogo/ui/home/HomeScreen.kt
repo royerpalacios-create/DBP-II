@@ -66,6 +66,7 @@ fun HomeScreen(
     onGastronomia: () -> Unit,
     onFestividades: () -> Unit,
     modifier: Modifier = Modifier,
+    onMarketplace: () -> Unit = {},
     viewModel: InicioViewModel = viewModel()
 ) {
     val destacados by viewModel.destacados.collectAsStateWithLifecycle()
@@ -82,6 +83,7 @@ fun HomeScreen(
         onExplorar = onExplorar,
         onGastronomia = onGastronomia,
         onFestividades = onFestividades,
+        onMarketplace = onMarketplace,
         modifier = modifier
     )
 }
@@ -97,7 +99,8 @@ fun HomeContenido(
     onExplorar: () -> Unit,
     onGastronomia: () -> Unit,
     onFestividades: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onMarketplace: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -196,6 +199,14 @@ fun HomeContenido(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(R.string.home_sabores), color = MaterialTheme.colorScheme.primary)
+        }
+        // Marketplace: artesanías, hospedajes, tours y servicios de vendedores locales.
+        OutlinedButton(
+            onClick = onMarketplace,
+            shape = FormaPildora,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.home_marketplace), color = MaterialTheme.colorScheme.primary)
         }
         Spacer(Modifier.height(8.dp))
     }

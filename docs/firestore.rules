@@ -17,16 +17,43 @@ service cloud.firestore {
     function esAdmin() {
       return logueado() && rol() == 'admin';
     }
+    // Moderadores y admin revisan el marketplace.
+    function esModerador() {
+      return logueado() && rol() in ['moderador', 'admin'];
+    }
+    // Vendedores, empresas y responsables publican (el admin también).
+    function puedePublicar() {
+      return logueado() && rol() in ['vendedor', 'empresa', 'responsable', 'admin'];
+    }
+    function verificadoDe(datos) {
+      return datos.get('verificado', false);
+    }
 
-    // Perfil de cada usuario. Nadie puede darse a sí mismo otro rol.
+    // Perfil de cada usuario.
+    // - Al registrarse solo se puede elegir turista ("usuario"), vendedor o empresa.
+    // - Nadie se cambia su propio rol ni se marca como verificado.
+    // - El admin cambia roles, pero el rol "admin" solo se da desde la consola de Firebase.
+    // - Los moderadores ven las cuentas y solo pueden cambiar "verificado".
     match /usuarios/{uid} {
-      allow read: if esDueno(uid) || esAdmin();
-      allow create: if esDueno(uid) && request.resource.data.rol == 'usuario';
-      allow update: if (esDueno(uid) && request.resource.data.rol == resource.data.rol) || esAdmin();
+      allow read: if esDueno(uid) || esModerador();
+      allow create: if esDueno(uid)
+        && request.resource.data.rol in ['usuario', 'vendedor', 'empresa']
+        && verificadoDe(request.resource.data) == false;
+      allow update: if (esDueno(uid)
+            && request.resource.data.rol == resource.data.rol
+            && verificadoDe(request.resource.data) == verificadoDe(resource.data))
+        || (esAdmin()
+            && resource.data.rol != 'admin'
+            && request.resource.data.rol != 'admin')
+        || (esModerador()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verificado']));
       allow delete: if esAdmin();
 
       // Favoritos: solo el dueño los ve y los cambia.
       match /favoritos/{atractivoId} {
+        allow read, write: if esDueno(uid);
+      }
+      match /favoritosMarket/{publicacionId} {
         allow read, write: if esDueno(uid);
       }
     }
@@ -83,6 +110,87 @@ service cloud.firestore {
     match /itinerarios/{id} {
       allow read, update, delete: if logueado() && resource.data.uid == request.auth.uid;
       allow create: if logueado() && request.resource.data.uid == request.auth.uid;
+    }
+    // ---------------- MARKETPLACE ----------------
+    function categoriaValida(c) {
+      return c in ['ARTESANIA', 'PRODUCTO', 'RESTAURANTE', 'HOSPEDAJE', 'AGENCIA', 'TOUR', 'SERVICIO'];
+    }
+    function publicacionValida(d) {
+      return d.titulo is string && d.titulo.size() >= 3 && d.titulo.size() <= 80
+        && d.descripcion is string && d.descripcion.size() <= 2000
+        && categoriaValida(d.categoria)
+        && d.whatsapp is string && d.whatsapp.size() <= 15
+        && d.miniatura is string && d.miniatura.size() < 200000;
+    }
+    function rutaPublicacion(pubId) {
+      return /databases/$(database)/documents/publicaciones/$(pubId);
+    }
+    // Dueño de la publicación, también dentro de una escritura en lote (getAfter).
+    function duenoDePublicacion(pubId) {
+      return logueado() && (
+        (existsAfter(rutaPublicacion(pubId)) && getAfter(rutaPublicacion(pubId)).data.uid == request.auth.uid)
+        || (exists(rutaPublicacion(pubId)) && get(rutaPublicacion(pubId)).data.uid == request.auth.uid));
+    }
+
+    // Publicaciones: solo las APPROVED son públicas.
+    // Lo pendiente, rechazado, suspendido o pausado lo ven solo el dueño y los moderadores.
+    match /publicaciones/{pubId} {
+      allow read: if resource.data.estado == 'APPROVED'
+        || esDueno(resource.data.uid)
+        || esModerador();
+
+      // Crear: solo cuentas comerciales, a su nombre y siempre en revisión.
+      allow create: if puedePublicar()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.estado == 'PENDING'
+        && request.resource.data.motivoRechazo == ''
+        && request.resource.data.vendedorVerificado == false
+        && publicacionValida(request.resource.data);
+
+      allow update: if
+        // Dueño: pausar o reactivar una aprobada, sin cambiar nada más.
+        (esDueno(resource.data.uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'actualizado'])
+          && ((resource.data.estado == 'APPROVED' && request.resource.data.estado == 'PAUSED')
+              || (resource.data.estado == 'PAUSED' && request.resource.data.estado == 'APPROVED')))
+        // Dueño: editar o corregir → vuelve a revisión (no puede aprobarse a sí mismo).
+        || (esDueno(resource.data.uid)
+          && resource.data.estado != 'SUSPENDED'
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.estado == 'PENDING'
+          && request.resource.data.motivoRechazo == ''
+          && request.resource.data.vendedorVerificado == resource.data.vendedorVerificado
+          && publicacionValida(request.resource.data))
+        // Moderador: aprueba, rechaza o suspende (con motivo). No puede revisar lo suyo, salvo el admin.
+        || (esModerador()
+          && (resource.data.uid != request.auth.uid || esAdmin())
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['estado', 'motivoRechazo', 'revisadoPor', 'revisadoEn', 'vendedorVerificado'])
+          && (request.resource.data.estado == resource.data.estado
+              || request.resource.data.estado in ['APPROVED', 'REJECTED', 'SUSPENDED'])
+          && (request.resource.data.estado == 'APPROVED'
+              || request.resource.data.estado == resource.data.estado
+              || request.resource.data.motivoRechazo.size() >= 5));
+
+      allow delete: if esDueno(resource.data.uid) || esAdmin();
+
+      // Fotos (texto Base64, una por documento): mismas reglas de lectura que la publicación.
+      match /fotos/{n} {
+        allow read: if get(rutaPublicacion(pubId)).data.estado == 'APPROVED'
+          || duenoDePublicacion(pubId)
+          || esModerador();
+        allow create, update: if duenoDePublicacion(pubId)
+          && request.resource.data.datos is string
+          && request.resource.data.datos.size() < 700000;
+        allow delete: if duenoDePublicacion(pubId) || esAdmin();
+      }
+
+      // Historial de moderación: lo escriben los moderadores y nadie lo edita ni borra.
+      match /historial/{registro} {
+        allow read: if esModerador() || duenoDePublicacion(pubId);
+        allow create: if esModerador() && request.resource.data.por == request.auth.uid;
+        allow update, delete: if false;
+      }
     }
   }
 }

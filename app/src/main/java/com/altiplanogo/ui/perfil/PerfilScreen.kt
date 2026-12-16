@@ -18,7 +18,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
@@ -59,6 +62,9 @@ fun PerfilScreen(
     onAdmin: () -> Unit,
     onCerrarSesion: () -> Unit,
     modifier: Modifier = Modifier,
+    onMarketplace: () -> Unit = {},
+    onMiNegocio: () -> Unit = {},
+    onModeracion: () -> Unit = {},
     viewModel: PerfilViewModel = viewModel()
 ) {
     val favoritos by viewModel.cantidadFavoritos.collectAsStateWithLifecycle()
@@ -73,6 +79,9 @@ fun PerfilScreen(
         onItinerarios = onItinerarios,
         onNegocios = onNegocios,
         onAdmin = onAdmin,
+        onMarketplace = onMarketplace,
+        onMiNegocio = onMiNegocio,
+        onModeracion = onModeracion,
         onCerrarSesion = {
             viewModel.cerrarSesion()
             onCerrarSesion()
@@ -92,7 +101,10 @@ fun PerfilContenido(
     rol: String = Usuario.ROL_USUARIO,
     onItinerarios: () -> Unit = {},
     onNegocios: () -> Unit = {},
-    onAdmin: () -> Unit = {}
+    onAdmin: () -> Unit = {},
+    onMarketplace: () -> Unit = {},
+    onMiNegocio: () -> Unit = {},
+    onModeracion: () -> Unit = {}
 ) {
     // rememberSaveable: el diálogo no se cierra al girar el teléfono
     var mostrarAcercaDe by rememberSaveable { mutableStateOf(false) }
@@ -151,6 +163,13 @@ fun PerfilContenido(
             FilaMenu(Icons.Rounded.Favorite, stringResource(R.string.perfil_menu_favoritos), onFavoritos)
             FilaMenu(Icons.Rounded.DateRange, stringResource(R.string.perfil_menu_itinerarios), onItinerarios)
             FilaMenu(Icons.Rounded.Home, stringResource(R.string.perfil_menu_negocios), onNegocios)
+            FilaMenu(Icons.Rounded.ShoppingCart, stringResource(R.string.market_titulo), onMarketplace)
+            if (rol in Usuario.ROLES_COMERCIALES || rol == Usuario.ROL_ADMIN) {
+                FilaMenu(Icons.Rounded.Edit, stringResource(R.string.market_mi_negocio), onMiNegocio)
+            }
+            if (rol == Usuario.ROL_MODERADOR || rol == Usuario.ROL_ADMIN) {
+                FilaMenu(Icons.Rounded.CheckCircle, stringResource(R.string.market_moderacion), onModeracion)
+            }
             if (rol == Usuario.ROL_ADMIN) {
                 FilaMenu(Icons.Rounded.Settings, stringResource(R.string.perfil_menu_admin), onAdmin)
             }

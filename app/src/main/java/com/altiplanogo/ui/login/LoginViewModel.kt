@@ -2,6 +2,7 @@ package com.altiplanogo.ui.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.altiplanogo.data.model.Usuario
 import com.altiplanogo.data.repository.AuthException
 import com.altiplanogo.data.repository.AuthRepository
 import com.altiplanogo.data.repository.ErrorAuth
@@ -17,6 +18,8 @@ import kotlinx.coroutines.launch
 data class LoginUiState(
     val modoRegistro: Boolean = false,
     val nombre: String = "",
+    /** Tipo de cuenta al registrarse: turista ("usuario"), vendedor o empresa. */
+    val rol: String = Usuario.ROL_USUARIO,
     val correo: String = "",
     val contrasena: String = "",
     val errorNombre: Boolean = false,
@@ -42,6 +45,7 @@ class LoginViewModel(
     fun onModo(registro: Boolean) = _estado.update {
         it.copy(modoRegistro = registro, errorServidor = null, avisoRecuperacion = false)
     }
+    fun onRol(valor: String) = _estado.update { it.copy(rol = valor) }
     fun onNombre(valor: String) = _estado.update { it.copy(nombre = valor, errorNombre = false) }
     fun onCorreo(valor: String) = _estado.update { it.copy(correo = valor, errorCorreo = false) }
     fun onContrasena(valor: String) = _estado.update { it.copy(contrasena = valor, errorContrasena = false) }
@@ -55,7 +59,7 @@ class LoginViewModel(
             _estado.update { it.copy(cargando = true, errorServidor = null, avisoRecuperacion = false) }
             val correo = actual.correo.trim()
             val resultado = if (actual.modoRegistro) {
-                auth.registrar(actual.nombre.trim(), correo, actual.contrasena)
+                auth.registrar(actual.nombre.trim(), correo, actual.contrasena, actual.rol)
             } else {
                 auth.ingresar(correo, actual.contrasena)
             }

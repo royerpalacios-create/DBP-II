@@ -16,3 +16,7 @@ fun fechaValida(texto: String): Boolean {
 
 /** Fecha de hoy en formato AAAA-MM-DD. */
 fun fechaDeHoy(): String = SimpleDateFormat(FORMATO, Locale.US).format(Date())
+
+/** Fecha y hora corta para el historial de moderación: "16/12 08:30". */
+fun fechaCorta(milisegundos: Long): String =
+    if (milisegundos <= 0) "—" else SimpleDateFormat("dd/MM HH:mm", Locale.US).format(Date(milisegundos))

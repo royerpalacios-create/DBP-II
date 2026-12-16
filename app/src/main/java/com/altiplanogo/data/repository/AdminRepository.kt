@@ -33,7 +33,8 @@ class AdminRepositoryFirebase(
                         uid = doc.id,
                         nombre = doc.getString("nombre").orEmpty(),
                         correo = doc.getString("correo").orEmpty(),
-                        rol = doc.getString("rol") ?: Usuario.ROL_USUARIO
+                        rol = doc.getString("rol") ?: Usuario.ROL_USUARIO,
+                        verificado = doc.getBoolean("verificado") == true
                     )
                 }.sortedBy { it.nombre.lowercase() }
             )
