@@ -1,5 +1,10 @@
 package com.altiplanogo.ui.navigation
 
+import com.altiplanogo.ui.marketplace.EditarPublicacionScreen
+import com.altiplanogo.ui.marketplace.MarketplaceScreen
+import com.altiplanogo.ui.marketplace.MisPublicacionesScreen
+import com.altiplanogo.ui.marketplace.ModeracionScreen
+import com.altiplanogo.ui.marketplace.PublicacionDetalleScreen
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -127,7 +132,8 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     onAbrirDetalle = { id -> navController.navigate(Rutas.detalle(id)) },
                     onExplorar = { irASeccion(navController, Rutas.EXPLORAR) },
                     onGastronomia = { navController.navigate(Rutas.GASTRONOMIA) },
-                    onFestividades = { navController.navigate(Rutas.FESTIVIDADES) }
+                    onFestividades = { navController.navigate(Rutas.FESTIVIDADES) },
+                    onMarketplace = { navController.navigate(Rutas.MARKETPLACE) }
                 )
             }
 
@@ -163,7 +169,14 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 MapaScreen(
                     atractivoInicial = id.takeIf { it >= 0 },
                     onAbrirDetalle = { otroId -> navController.navigate(Rutas.detalle(otroId)) },
-                    onAbrirNegocio = { negocioId -> navController.navigate(Rutas.negocio(negocioId)) }
+                    onAbrirNegocio = { negocioId ->
+                        // Los locales aprobados del marketplace abren su publicación.
+                        if (negocioId.startsWith(Rutas.PREFIJO_PUBLICACION)) {
+                            navController.navigate(Rutas.publicacion(negocioId.removePrefix(Rutas.PREFIJO_PUBLICACION)))
+                        } else {
+                            navController.navigate(Rutas.negocio(negocioId))
+                        }
+                    }
                 )
             }
 
@@ -178,6 +191,9 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     onItinerarios = { navController.navigate(Rutas.ITINERARIOS) },
                     onNegocios = { navController.navigate(Rutas.NEGOCIOS) },
                     onAdmin = { navController.navigate(Rutas.ADMIN) },
+                    onMarketplace = { navController.navigate(Rutas.MARKETPLACE) },
+                    onMiNegocio = { navController.navigate(Rutas.MIS_PUBLICACIONES) },
+                    onModeracion = { navController.navigate(Rutas.MODERACION) },
                     onCerrarSesion = { irYLimpiarPila(navController, Rutas.LOGIN) }
                 )
             }
@@ -248,6 +264,60 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
 
             composable(Rutas.ADMIN) {
                 AdminScreen(onVolver = { navController.popBackStack() })
+            }
+
+            // ---------- Marketplace ----------
+
+            composable(Rutas.MARKETPLACE) {
+                MarketplaceScreen(
+                    onVolver = { navController.popBackStack() },
+                    onAbrir = { id -> navController.navigate(Rutas.publicacion(id)) },
+                    onMiNegocio = { navController.navigate(Rutas.MIS_PUBLICACIONES) },
+                    onModeracion = { navController.navigate(Rutas.MODERACION) }
+                )
+            }
+
+            composable(
+                route = Rutas.PUBLICACION,
+                arguments = listOf(navArgument(Rutas.ARG_PUBLICACION) { type = NavType.StringType })
+            ) { entry ->
+                val id = entry.arguments?.getString(Rutas.ARG_PUBLICACION) ?: return@composable
+                PublicacionDetalleScreen(
+                    publicacionId = id,
+                    onVolver = { navController.popBackStack() },
+                    onVerMapa = { irASeccion(navController, Rutas.MAPA) }
+                )
+            }
+
+            composable(Rutas.MIS_PUBLICACIONES) {
+                MisPublicacionesScreen(
+                    onVolver = { navController.popBackStack() },
+                    onNueva = { navController.navigate(Rutas.editarPublicacion(null)) },
+                    onEditar = { id -> navController.navigate(Rutas.editarPublicacion(id)) },
+                    onVer = { id -> navController.navigate(Rutas.publicacion(id)) }
+                )
+            }
+
+            composable(
+                route = Rutas.EDITAR_PUBLICACION,
+                arguments = listOf(navArgument(Rutas.ARG_PUBLICACION) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                })
+            ) { entry ->
+                EditarPublicacionScreen(
+                    publicacionId = entry.arguments?.getString(Rutas.ARG_PUBLICACION),
+                    onVolver = { navController.popBackStack() },
+                    onGuardado = { navController.popBackStack() }
+                )
+            }
+
+            composable(Rutas.MODERACION) {
+                ModeracionScreen(
+                    onVolver = { navController.popBackStack() },
+                    onAbrir = { id -> navController.navigate(Rutas.publicacion(id)) }
+                )
             }
         }
     }

@@ -1,5 +1,7 @@
 package com.altiplanogo.ui.login
 
+import com.altiplanogo.data.model.Usuario
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,6 +60,7 @@ fun LoginScreen(
         onContrasena = viewModel::onContrasena,
         onEnviar = viewModel::enviar,
         onOlvido = viewModel::recuperarContrasena,
+        onRol = viewModel::onRol,
         modifier = modifier
     )
 }
@@ -71,7 +74,8 @@ fun LoginContenido(
     onContrasena: (String) -> Unit,
     onEnviar: () -> Unit,
     onOlvido: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRol: (String) -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -115,6 +119,37 @@ fun LoginContenido(
         Spacer(Modifier.height(16.dp))
 
         if (estado.modoRegistro) {
+            // Tipo de cuenta: turista, vendedor/artesano o empresa (nunca admin ni moderador).
+            Text(
+                text = stringResource(R.string.login_tipo_cuenta),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(6.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+            ) {
+                ChipFiltro(
+                    texto = stringResource(R.string.login_rol_turista),
+                    seleccionado = estado.rol == Usuario.ROL_USUARIO,
+                    onClick = { onRol(Usuario.ROL_USUARIO) }
+                )
+                ChipFiltro(
+                    texto = stringResource(R.string.login_rol_vendedor),
+                    seleccionado = estado.rol == Usuario.ROL_VENDEDOR,
+                    onClick = { onRol(Usuario.ROL_VENDEDOR) }
+                )
+                ChipFiltro(
+                    texto = stringResource(R.string.login_rol_empresa),
+                    seleccionado = estado.rol == Usuario.ROL_EMPRESA,
+                    onClick = { onRol(Usuario.ROL_EMPRESA) }
+                )
+            }
+            Spacer(Modifier.height(12.dp))
             CampoTexto(
                 valor = estado.nombre,
                 onValorChange = onNombre,

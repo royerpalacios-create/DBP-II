@@ -10,6 +10,8 @@ import com.altiplanogo.data.repository.AdminRepositoryFirebase
 import com.altiplanogo.data.repository.AuthRepository
 import com.altiplanogo.data.repository.AuthRepositoryFirebase
 import com.altiplanogo.data.repository.ItinerariosRepository
+import com.altiplanogo.data.repository.MarketplaceRepository
+import com.altiplanogo.data.repository.MarketplaceRepositoryFirebase
 import com.altiplanogo.data.repository.ItinerariosRepositoryFirebase
 import com.altiplanogo.data.repository.NegociosRepository
 import com.altiplanogo.data.repository.NegociosRepositoryFirebase
@@ -57,6 +59,8 @@ object AppContainer {
         private set
     lateinit var rutas: RutasRepository
         private set
+    lateinit var marketplace: MarketplaceRepository
+        private set
 
     /** Vive mientras viva la app: mantiene escuchando los datos del usuario. */
     private val alcanceApp = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -75,6 +79,7 @@ object AppContainer {
         ubicacion = UbicacionRepositoryAndroid(context.applicationContext)
         preferencias = PreferenciasRepositoryDataStore(context.applicationContext)
         rutas = RutasRepositoryOsrm()
+        marketplace = MarketplaceRepositoryFirebase(auth, alcanceApp)
         inicializado = true
     }
 }

@@ -171,9 +171,16 @@ private fun FilaUsuario(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                ChipFiltro(stringResource(R.string.rol_usuario), usuario.rol == Usuario.ROL_USUARIO, { onRol(Usuario.ROL_USUARIO) })
-                ChipFiltro(stringResource(R.string.rol_responsable), usuario.rol == Usuario.ROL_RESPONSABLE, { onRol(Usuario.ROL_RESPONSABLE) })
-                ChipFiltro(stringResource(R.string.rol_admin), usuario.rol == Usuario.ROL_ADMIN, { onRol(Usuario.ROL_ADMIN) })
+                // El rol "admin" no se da desde la app: solo desde la consola de Firebase (entorno confiable).
+                if (usuario.rol == Usuario.ROL_ADMIN) {
+                    ChipFiltro(stringResource(R.string.rol_admin), true, {})
+                } else {
+                    ChipFiltro(stringResource(R.string.rol_usuario), usuario.rol == Usuario.ROL_USUARIO, { onRol(Usuario.ROL_USUARIO) })
+                    ChipFiltro(stringResource(R.string.rol_vendedor), usuario.rol == Usuario.ROL_VENDEDOR, { onRol(Usuario.ROL_VENDEDOR) })
+                    ChipFiltro(stringResource(R.string.rol_empresa), usuario.rol == Usuario.ROL_EMPRESA, { onRol(Usuario.ROL_EMPRESA) })
+                    ChipFiltro(stringResource(R.string.rol_responsable), usuario.rol == Usuario.ROL_RESPONSABLE, { onRol(Usuario.ROL_RESPONSABLE) })
+                    ChipFiltro(stringResource(R.string.rol_moderador), usuario.rol == Usuario.ROL_MODERADOR, { onRol(Usuario.ROL_MODERADOR) })
+                }
             }
             if (usuario.rol == Usuario.ROL_RESPONSABLE) {
                 negocios.forEach {

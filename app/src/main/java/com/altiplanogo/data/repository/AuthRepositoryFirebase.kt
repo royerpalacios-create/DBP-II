@@ -20,7 +20,8 @@ import kotlinx.coroutines.tasks.await
  * Sesión con Firebase Authentication (correo y contraseña).
  *
  * - Firebase guarda la contraseña con hash y maneja los tokens: la app nunca la almacena.
- * - Al registrarse se crea el perfil en Firestore: usuarios/{uid} con rol "usuario".
+ * - Al registrarse se crea el perfil en Firestore: usuarios/{uid} con el rol elegido
+ *   (turista, vendedor o empresa).
  *   Las reglas del servidor impiden que alguien se cree a sí mismo como "admin".
  */
 class AuthRepositoryFirebase(
@@ -47,7 +48,13 @@ class AuthRepositoryFirebase(
         auth.signInWithEmailAndPassword(correo, contrasena).await()
     }
 
-    override suspend fun registrar(nombre: String, correo: String, contrasena: String): Result<Unit> = intentar {
+    override suspend fun registrar(
+        nombre: String,
+        correo: String,
+        contrasena: String,
+        rol: String
+    ): Result<Unit> = intentar {
+        val rolElegido = rol.takeIf { it in Usuario.ROLES_REGISTRO } ?: Usuario.ROL_USUARIO
         val nuevo = auth.createUserWithEmailAndPassword(correo, contrasena).await().user
             ?: throw AuthException(ErrorAuth.DESCONOCIDO)
 
@@ -58,12 +65,13 @@ class AuthRepositoryFirebase(
             mapOf(
                 "nombre" to nombre,
                 "correo" to correo,
-                "rol" to Usuario.ROL_USUARIO,
+                "rol" to rolElegido,
+                "verificado" to false,
                 "creado" to FieldValue.serverTimestamp()
             )
         ).await()
 
-        _usuario.value = Usuario(nuevo.uid, nombre, correo)
+        _usuario.value = Usuario(nuevo.uid, nombre, correo, rolElegido)
     }
 
     override suspend fun recuperarContrasena(correo: String): Result<Unit> = intentar {
@@ -83,7 +91,8 @@ class AuthRepositoryFirebase(
                     uid = firebase.uid,
                     nombre = doc.getString("nombre") ?: firebase.aUsuario().nombre,
                     correo = doc.getString("correo") ?: firebase.email.orEmpty(),
-                    rol = doc.getString("rol") ?: Usuario.ROL_USUARIO
+                    rol = doc.getString("rol") ?: Usuario.ROL_USUARIO,
+                    verificado = doc.getBoolean("verificado") == true
                 )
             }
     }

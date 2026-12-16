@@ -6,7 +6,11 @@ import com.altiplanogo.data.model.Atractivo
 import com.altiplanogo.data.model.Categoria
 import com.altiplanogo.data.model.Negocio
 import com.altiplanogo.data.model.TipoNegocio
+import com.altiplanogo.data.repository.MarketplaceRepository
 import com.altiplanogo.data.repository.NegociosRepository
+import com.altiplanogo.data.model.CategoriaMarket
+import com.altiplanogo.data.model.Publicacion
+import com.altiplanogo.ui.navigation.Rutas
 import com.altiplanogo.data.repository.TurismoRepository
 import com.altiplanogo.data.rutas.ErrorRuta
 import com.altiplanogo.data.rutas.Punto
@@ -54,7 +58,8 @@ class MapaViewModel(
     private val repo: TurismoRepository = AppContainer.repositorio,
     private val gps: UbicacionRepository = AppContainer.ubicacion,
     private val rutas: RutasRepository = AppContainer.rutas,
-    private val negocios: NegociosRepository = AppContainer.negocios
+    private val negocios: NegociosRepository = AppContainer.negocios,
+    private val marketplace: MarketplaceRepository = AppContainer.marketplace
 ) : ViewModel() {
 
     private val _categoria = MutableStateFlow<String?>(null)
@@ -70,21 +75,32 @@ class MapaViewModel(
         combine(_seleccionadoId, repo.atractivos) { id, _ -> id?.let { repo.obtenerPorId(it) } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    // ---------- Restaurantes ----------
+    // ---------- Restaurantes y locales del marketplace ----------
+
+    /**
+     * Todos los locales con pin: restaurantes del directorio + locales físicos APROBADOS
+     * del marketplace (restaurantes, hospedajes y agencias). Es la misma fuente que el
+     * marketplace, así que al aprobar, pausar o suspender una publicación el mapa cambia solo.
+     * Los productos sueltos no van al mapa.
+     */
+    private val locales = combine(negocios.negocios, marketplace.publicas) { directorio, publicas ->
+        directorio.filter { it.tipo == TipoNegocio.RESTAURANTE && it.latitud != 0.0 } +
+            publicas.filter { it.vaAlMapa }.map { it.aNegocio() }
+    }
 
     val restaurantes: StateFlow<List<Negocio>> =
-        combine(_categoria, negocios.negocios) { categoria, lista ->
-            if (categoria == null || categoria == Categoria.GASTRONOMIA.etiqueta) {
-                lista.filter { it.tipo == TipoNegocio.RESTAURANTE && it.latitud != 0.0 }
-            } else {
-                emptyList()
+        combine(_categoria, locales) { categoria, lista ->
+            when (categoria) {
+                null -> lista
+                Categoria.GASTRONOMIA.etiqueta -> lista.filter { it.tipo == TipoNegocio.RESTAURANTE }
+                else -> emptyList()
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _restauranteId = MutableStateFlow<String?>(null)
 
     val restauranteSeleccionado: StateFlow<Negocio?> =
-        combine(_restauranteId, negocios.negocios) { id, lista -> lista.find { it.id == id } }
+        combine(_restauranteId, locales) { id, lista -> lista.find { it.id == id } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun onCategoria(categoria: String?) {
@@ -181,3 +197,22 @@ class MapaViewModel(
 
     fun cerrarAviso() = _gps.update { it.copy(aviso = null) }
 }
+
+/** Un local aprobado del marketplace, con la forma que usa el mapa (pin terracota + tarjeta). */
+private fun Publicacion.aNegocio(): Negocio = Negocio(
+    id = Rutas.PREFIJO_PUBLICACION + id,
+    nombre = titulo,
+    tipo = when (categoria) {
+        CategoriaMarket.RESTAURANTE -> TipoNegocio.RESTAURANTE
+        CategoriaMarket.HOSPEDAJE -> TipoNegocio.HOSPEDAJE
+        else -> TipoNegocio.SERVICIO
+    },
+    descripcion = descripcion,
+    direccion = direccion,
+    horario = horario,
+    telefono = whatsapp,
+    latitud = latitud ?: 0.0,
+    longitud = longitud ?: 0.0,
+    responsableUid = uid,
+    esMuestra = false
+)

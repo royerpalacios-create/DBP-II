@@ -43,7 +43,15 @@ fun TarjetaRestaurante(
                     .clip(RoundedCornerShape(12.dp))
                     .background(Terracota)
             ) {
-                Text("🍽️", style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    text = when (negocio.tipo) {
+                        com.altiplanogo.data.model.TipoNegocio.RESTAURANTE -> "🍽️"
+                        com.altiplanogo.data.model.TipoNegocio.HOSPEDAJE -> "🏨"
+                        com.altiplanogo.data.model.TipoNegocio.TRANSPORTE -> "🚐"
+                        com.altiplanogo.data.model.TipoNegocio.SERVICIO -> "🧭"
+                    },
+                    style = MaterialTheme.typography.headlineSmall
+                )
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {

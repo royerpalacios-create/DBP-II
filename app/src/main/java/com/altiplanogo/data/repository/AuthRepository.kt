@@ -21,7 +21,13 @@ interface AuthRepository {
     val haySesion: Boolean
 
     suspend fun ingresar(correo: String, contrasena: String): Result<Unit>
-    suspend fun registrar(nombre: String, correo: String, contrasena: String): Result<Unit>
+    /** [rol] = turista ("usuario"), "vendedor" o "empresa". Las reglas rechazan cualquier otro. */
+    suspend fun registrar(
+        nombre: String,
+        correo: String,
+        contrasena: String,
+        rol: String = Usuario.ROL_USUARIO
+    ): Result<Unit>
     suspend fun recuperarContrasena(correo: String): Result<Unit>
     fun cerrarSesion()
 }

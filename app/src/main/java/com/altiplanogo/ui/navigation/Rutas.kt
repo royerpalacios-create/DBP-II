@@ -31,6 +31,17 @@ object Rutas {
     const val ARG_ITINERARIO = "itinerarioId"
     const val ARG_NEGOCIO = "negocioId"
 
+    // Marketplace
+    const val MARKETPLACE = "marketplace"
+    const val PUBLICACION = "publicacion/{publicacionId}"
+    const val MIS_PUBLICACIONES = "mis-publicaciones"
+    const val EDITAR_PUBLICACION = "editar-publicacion?publicacionId={publicacionId}"
+    const val MODERACION = "moderacion"
+    const val ARG_PUBLICACION = "publicacionId"
+
+    /** Los locales del marketplace aparecen en el mapa con este prefijo en su id. */
+    const val PREFIJO_PUBLICACION = "pub_"
+
     const val ARG_ID = "id"
     const val ARG_CATEGORIA = "categoria"
 
@@ -44,6 +55,9 @@ object Rutas {
     fun detalle(id: Int) = "detalle/$id"
     fun itinerario(id: String) = "itinerario/${Uri.encode(id)}"
     fun negocio(id: String) = "negocio/${Uri.encode(id)}"
+    fun publicacion(id: String) = "publicacion/${Uri.encode(id)}"
+    fun editarPublicacion(id: String?) =
+        if (id == null) "editar-publicacion" else "editar-publicacion?publicacionId=${Uri.encode(id)}"
     fun mapa(atractivoId: Int) = "mapa?atractivoId=$atractivoId"
     fun explorar(categoria: String) = "explorar?categoria=${Uri.encode(categoria)}"
 }
